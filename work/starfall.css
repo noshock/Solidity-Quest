@@ -1,0 +1,31 @@
+.atlas{width:min(540px,95vw)}
+.atlas #content{gap:10px}
+.chapters{display:grid;grid-template-columns:1fr 1.34fr;gap:4px;background:#101121;padding:4px;border-radius:12px}
+.chapters button{padding:11px 4px;color:#c6bddc;font-size:14px}
+.chapters button[aria-pressed=true]{color:white;background:#503d80;box-shadow:inset 0 0 0 1px #ad8ef8}
+.chapters small{font-size:10px;color:#ffe2a2}
+.atlas .route img{width:86px;height:49px;image-rendering:pixelated}
+.atlas .route{padding:7px;min-height:60px}
+.atlas .route:disabled{opacity:.65}
+.atlas #content>p{color:#c9c9df;font-size:14px}
+.isleEditor #land{image-rendering:pixelated}
+.isleEditor #output{white-space:pre-wrap}
+.isleEditor .editor{font-size:clamp(12px,1.02vw,16px);line-height:1.65}
+@media(max-width:470px){
+ .atlas{padding:14px}
+ .atlas .route img{width:62px}
+ .atlas .route{font-size:13px}
+ .atlas .route small{font-size:11px}
+ .chapters small{display:none}
+}
+
+#soundtrack .trackArt{position:relative;border-radius:12px;overflow:hidden;background:#19162d}
+.trackArt img{display:block;width:100%;height:clamp(110px,26dvh,222px);object-fit:cover;object-position:center 28%;image-rendering:pixelated}
+.trackArt strong{position:absolute;inset:auto 0 0;padding:32px 16px 12px;color:#fff6d5;font:700 23px Space;background:linear-gradient(transparent,#100d27f2);text-shadow:0 2px 4px #17102a}
+.trackArt strong span{display:block;color:#fff;font:600 14px Space;margin-bottom:2px}
+#soundtrack .trackArt{margin-bottom:18px}
+#soundtrack #musicVolume{margin:8px 0 18px}
+#soundtrack .primary,#soundtrack .secondary{width:auto;margin:0}
+#soundtrack .primary{flex:1}
+
+

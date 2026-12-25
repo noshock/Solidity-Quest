@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+work/worker.js
+outputs/Solidity Quest.html
+art-preview/lesson-audio/*.onnx
+art-preview/lesson-audio/*.bin
+.env
+.env.*
+*.log

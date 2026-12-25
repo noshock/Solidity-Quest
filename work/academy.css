@@ -1,0 +1,102 @@
+#dialog.academy{padding:0;width:min(620px,95vw);max-height:calc(100dvh - 20px);isolation:isolate;background:linear-gradient(135deg,#22213a,#151625 80%);border:1px solid #8471b4;scrollbar-width:thin;scrollbar-color:#68608c #191a29}
+.academy::backdrop{background:#0909248a;backdrop-filter:blur(1.5px)}
+.academy .dialogtop{position:absolute;right:10px;top:10px;margin:0;z-index:2}
+.academy .dialogtop button{background:#121326ce;color:white;border:1px solid #fff3;padding:7px}
+.academy #heading{display:none}
+.academy #content{gap:0}
+.studyBanner{display:flex;position:relative;align-items:center;gap:14px;isolation:isolate;padding:21px 57px 21px 26px;background:#26283d;border-bottom:1px solid #a089d265;overflow:hidden}
+#studyScene,.studyBanner:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.studyBanner:after{content:'';background:linear-gradient(90deg,#121027cf 0%,#14122688 60%,#16112844),linear-gradient(0deg,#16112488,transparent);z-index:-1}
+#mentor{height:68px;width:68px;flex:none;border-radius:13px;border:1px solid #c6a0ff;background:radial-gradient(#784fa6,#241e3e);image-rendering:pixelated}
+.studyBanner strong,.studyBanner small{display:block;text-shadow:0 1px 6px #000}
+.studyBanner strong{font:700 23px Space;color:#ffe19a}
+.studyBanner small{font-size:14px;font-weight:550;margin-top:2px}
+.studyStat{margin-left:auto;display:flex;align-items:center;gap:2px;flex-shrink:0;color:#fff3c6;font-size:13px;font-weight:650}
+#lamp{width:64px;image-rendering:pixelated}
+#previewStat{background:#15152ce6;border:1px solid #ffde894d;border-radius:8px;padding:8px 10px}
+#previewStat.changed{color:#91ffcb;background:#122d32;border-color:#75ddaf}
+.studyBody{padding:22px 28px 25px;display:grid;gap:14px;min-width:0}
+.studyProgress{display:flex;align-items:center;gap:5px;font:700 11px Inter;color:#c7adff;letter-spacing:1.4px;text-transform:uppercase}
+.studyProgress span{margin-right:7px}
+.studyProgress i{height:4px;width:36px;border-radius:4px;background:#41415d}
+.studyProgress .complete{background:var(--green)}
+.studyProgress .current{background:var(--purple)}
+#topic{font:700 clamp(21px,3vw,28px)/1.13 Space;letter-spacing:-.7px}
+#content .studyBody p{color:#d7d9eb;font-size:16px;line-height:1.6}
+#content .studyBody b{color:#ffdf9b;font-weight:650}
+#content .studyBody .studyPrompt{font-size:16px;font-weight:550;color:#faf9ff;line-height:1.5}
+#content #demo{border:1px solid #38384f;background:#0e1020;padding:13px 16px;color:#eef2ff;font-size:14px;line-height:1.65;tab-size:2}
+#dialog code,#content pre,#dialog .options button,#mission code,.step code,#output{font-variant-ligatures:none}
+#demo mark{color:#ffe099;background:#493933;padding:0 3px;border-radius:3px}
+.options{display:flex;gap:10px}
+.options button{flex:1;padding:12px 4px;min-height:46px;background:#282a42;border:1px solid #535373;font:500 15px var(--mono);color:#f0e4ff}
+.options button:hover:not(:disabled,.incorrect){border-color:#c3a9ff;background:#383256}
+.options .correct:disabled{background:#153336;border-color:var(--green);opacity:1;color:#9affe1}
+.options button.incorrect{background:#442332;border-color:#fb8996;color:#ffb3b6}
+#explain{font-size:15px;line-height:1.5}
+#explain:empty,.studyFoot:has(#previous[hidden]+#forward[hidden]){display:none}
+#explain.good{color:#99efce}
+#explain.retry{color:#ffbdac}
+.studyFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#previous{color:var(--muted);padding:9px 4px;font-size:14px}
+#previous:hover{color:white}
+#forward{margin-left:auto}
+#forward .ico{fill:none}
+#fox{width:58px;image-rendering:pixelated}
+.studySummary{font-weight:550;color:var(--green);font-size:14px}
+.studyRoute img{max-height:53px}
+@media(max-height:740px),(max-width:560px){
+ .studyBody{padding:14px 17px 17px;gap:10px}
+ .studyBanner{padding:12px 50px 12px 16px;gap:10px}
+ #mentor{width:50px;height:50px}
+ .studyBanner small,.studyStat{font-size:12px}
+ .studyBanner strong{font-size:19px}
+ #content .studyBody p,#content .studyBody .studyPrompt,#explain{font-size:14px;line-height:1.46}
+ #content #demo{font-size:12px;padding:9px 11px;line-height:1.48}
+ #lamp,#fox{width:46px}
+ .options button,#forward{font-size:14px;min-height:38px;padding-block:8px}
+ #forward{height:40px}
+ .options{gap:6px}
+}
+@media(max-width:470px){
+ .studyBanner{flex-wrap:wrap;gap:6px 10px}
+ .studyBanner>div:not(.studyStat){flex:1}
+ .studyStat{width:100%;gap:4px}
+ #previewStat{padding:4px 8px}
+ #lamp,#fox{width:32px}
+ #forward{padding-inline:11px}
+}
+@media(max-height:510px){
+ .studyBody{padding:9px 14px 12px;gap:7px}
+ .studyBanner{padding-block:7px;flex-wrap:nowrap}
+ .studyBanner small,#lamp,#fox{display:none}
+ .studyStat{width:auto}
+ #mentor{width:38px;height:38px}
+ #topic{font-size:19px}
+}
+
+/* Spoken explanations share the existing lesson progress row. */
+.voiceStrip{display:flex;align-items:center;gap:3px;margin-left:auto;letter-spacing:0;text-transform:none}
+.voiceStrip button{padding:7px;gap:6px;color:#ded7fa;font:600 13px Inter}
+.voiceStrip button:hover{background:#413657;color:white}
+.voiceStrip .ico{width:17px;height:17px}
+#lessonPlay{background:#372d54;color:#e4d4ff;padding-inline:11px;min-width:96px}
+#lessonPlay:hover{background:#513e79}
+#lessonPlay .ico{fill:currentColor}
+#voiceElapsed{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#d5b8ff;transform:scaleX(0);transform-origin:left;transition:transform .18s linear}
+#mentor.speaking{box-shadow:0 0 0 2px #e8d3ff,0 0 18px #b690ffcc}
+.academy .studyProgress{margin-block:-5px}
+@media(max-width:490px){
+ .studyProgress i{width:12px}
+ .studyProgress{letter-spacing:.6px;gap:3px}
+ .studyProgress span{margin-right:1px}
+ .voiceStrip button{padding:7px 5px;font-size:12px}
+ #lessonPlay{min-width:86px;padding-inline:7px}
+}
+@media(max-width:360px){.studyProgress i{display:none}}
+#lessonCC{font-weight:750;font-size:12px;letter-spacing:.2px}
+#lessonCC[aria-pressed="true"]{background:#ba9cff;color:#201932}
+#spokenText{padding:10px 14px;font:500 14px/1.55 Inter;color:#e5e6f6;background:#0e1020;border-radius:8px;border-left:3px solid #b598ff}
+#spokenText .activeWord{color:#ffe196;background:#57426d;border-radius:3px}
+@media(max-width:420px){.studyProgress i{display:none}.voiceStrip{gap:0}}
+@media(max-width:335px){.studyProgress{flex-wrap:wrap}}

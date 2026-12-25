@@ -1,0 +1,10 @@
+{
+  "name": "solidity-quest",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix work",
+    "build": "cd work && node engine.cjs && node pack.mjs",
+    "start": "node work/preview.cjs 4187",
+    "test": "cd work && node test-crossings.mjs && node test-exercises.mjs && node test-isles.mjs && node test-guild.mjs && node test-labs.mjs && node test-themes.mjs"
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "00": {
+    "file": "lesson-00.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Welcome, apprentice! Solidity is a language for writing smart contracts. A smart contract is a program that stores information and follows rules on a blockchain. Think of a record that many computers share. Here in Emberfall, we'll practice in your browser. Let's light a lantern!"
+  },
+  "01": {
+    "file": "lesson-01.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Look inside the curly braces. Our lantern remembers whether it's lit. The Boolean type, spelled B O O L, gives us just two choices. True means on, and false means off. The equals sign sets the starting value. Which value will light the lantern?"
+  },
+  "10": {
+    "file": "lesson-10.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Meet our little fox! A state variable is a value the contract remembers. Read this line with me. String means text. Public lets the game read it. Pet is the variable's name. How would you write the name Pip as text?"
+  },
+  "11": {
+    "file": "lesson-11.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Let's give Pip some health. See the type that starts with the letter U? It stands for unsigned. We use it for whole numbers, starting at zero. Which choice gives Pip 50 health?"
+  },
+  "12": {
+    "file": "lesson-12.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Now read the companion contract. Each stat has a name and a value. Find attack power, then look to the right of the equals sign. How strong is Pip's attack?"
+  },
+  "20": {
+    "file": "lesson-20.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "Let's brew a potion. A function is a set of instructions with a name. Ours is called heal. The word amount names its input, called a parameter. If I call heal with 15 inside the parentheses, what value does amount get?"
+  },
+  "21": {
+    "file": "lesson-21.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "We start with 60 health. The plus sign adds the dose. The word return sends the result back to the game. Since this is a view function, it reads health without changing the stored value. What does heal return for a dose of 15?"
+  },
+  "30": {
+    "file": "lesson-30.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Remember the lantern? A comparison also gives us true or false. This symbol means greater than or equal to. The toll is 5 coins. A traveler has just 3. Will the gate open?"
+  },
+  "31": {
+    "file": "lesson-31.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Let's test the exact minimum. Greater than leaves out the minimum. Two equals signs check for an exact match. Which comparison lets travelers with 5 or 6 coins through, but keeps out someone with 4?"
+  },
+  "40": {
+    "file": "lesson-40.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Welcome to the forge. Our training sword has 12 power. An if statement runs the code inside its braces only when the condition is true. Otherwise, we skip to the line below. With 4 armor, how much damage gets through?"
+  },
+  "41": {
+    "file": "lesson-41.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Now the armor is 15. Subtracting 15 from 12 would give a negative number, which an unsigned number can't hold. A return stops the function immediately. What should we return here to block the hit safely?"
+  },
+  "01yes": {
+    "file": "lesson-01yes.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "There it is! True turns the lantern on. Public lets the game read that value."
+  },
+  "10yes": {
+    "file": "lesson-10yes.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Well done. The quotes tell Solidity that Pip is text."
+  },
+  "11yes": {
+    "file": "lesson-11yes.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Exactly! 50 without quotes gives Pip a number we can use in a calculation."
+  },
+  "12yes": {
+    "file": "lesson-12yes.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "8 attack power! Now it's your turn. Choose a name and two stats for your warrior. Lines starting with two slashes are notes for you."
+  },
+  "20yes": {
+    "file": "lesson-20yes.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "Right! This time the amount is 15. Another potion can supply a different value."
+  },
+  "21yes": {
+    "file": "lesson-21yes.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "60 plus 15 makes 75. For your potion, use the variable names so your formula works for any dose."
+  },
+  "30yes": {
+    "file": "lesson-30yes.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Correct. 3 is less than 5, so the result is false. The gate stays locked."
+  },
+  "31yes": {
+    "file": "lesson-31yes.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Exactly. Greater than or equal to includes the minimum. Now try the same rule with castle keys."
+  },
+  "40yes": {
+    "file": "lesson-40yes.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Right. The condition is false, so we skip the first return. 12 minus 4 gives 8 damage."
+  },
+  "41yes": {
+    "file": "lesson-41yes.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Zero damage. That early return protects us from an unsafe subtraction. Use the same pattern with your 40 power Ember Blade."
+  },
+  "01no0": {
+    "file": "lesson-01no0.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "False tells the lantern to stay off. Choose the other value to light it."
+  },
+  "10no0": {
+    "file": "lesson-10no0.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Without quotes, Solidity looks for a variable named Pip. Put the text in quotes."
+  },
+  "10no1": {
+    "file": "lesson-10no1.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "7 is a number. A string needs text enclosed in quotes."
+  },
+  "11no1": {
+    "file": "lesson-11no1.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "Quotes make this text. An unsigned integer needs a number without quotes."
+  },
+  "11no2": {
+    "file": "lesson-11no2.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "The letter U in U int means unsigned. These numbers cannot be negative."
+  },
+  "12no0": {
+    "file": "lesson-12no0.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "50 belongs to health. Look at the line named attack power."
+  },
+  "12no2": {
+    "file": "lesson-12no2.mp3",
+    "mentor": 0,
+    "voice": "bm_george",
+    "line": "256 describes how many bits the number can use. Look to the right of the equals sign."
+  },
+  "20no0": {
+    "file": "lesson-20no0.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "60 is your starting health. The input comes from inside the parentheses of the call."
+  },
+  "21no0": {
+    "file": "lesson-21no0.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "That is the amount to add. Start with 60, then add 15."
+  },
+  "21no1": {
+    "file": "lesson-21no1.mp3",
+    "mentor": 1,
+    "voice": "af_heart",
+    "line": "60 is the starting health. The plus sign adds the dose."
+  },
+  "30no1": {
+    "file": "lesson-30no1.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "The gate needs at least five coins. Three falls short."
+  },
+  "31no0": {
+    "file": "lesson-31no0.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "With the greater than sign, five coins would fail because five is not greater than itself."
+  },
+  "31no1": {
+    "file": "lesson-31no1.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Equality accepts five, but a traveler with six would be turned away."
+  },
+  "40no0": {
+    "file": "lesson-40no0.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "Four is below twelve, so the first return is skipped. Subtract the armor."
+  },
+  "40no2": {
+    "file": "lesson-40no2.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "The sword starts with 12 power, but the armor absorbs 4."
+  },
+  "41no1": {
+    "file": "lesson-41no1.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "An unsigned integer cannot hold a negative number. Block the hit instead."
+  },
+  "41no2": {
+    "file": "lesson-41no2.mp3",
+    "mentor": 2,
+    "voice": "am_michael",
+    "line": "This still subtracts 15 from 12. Return a safe value before doing any subtraction."
+  }
+}

@@ -1,0 +1,29 @@
+[hidden]{display:none!important}
+#play{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr)}
+#field{position:relative;isolation:isolate;overflow:hidden;background:#182439}
+#world{position:absolute;inset:0;image-rendering:pixelated;display:block;width:100%;height:100%;outline:none;cursor:crosshair;touch-action:manipulation}
+.hud{position:absolute;top:2.9%;pointer-events:none;display:flex;align-items:center;background:#131529e8;border:2px solid #ffffff38;border-radius:11px;box-shadow:0 3px #08111e5c;gap:9px;padding:8px 13px;font:600 14px Space;min-height:50px}
+.vitals{left:1.8%}.wallet{right:1.8%}.heart{color:#ff526b;font:27px Inter;line-height:1;text-shadow:0 2px #91234c}
+#health{display:block;background:#5c3249;border-radius:2px;margin-top:3px;height:6px;width:102px;overflow:hidden}
+#life{display:block;height:100%;width:100%;background:#ff5871;box-shadow:inset 0 2px #ff8692;transition:width .18s}
+.coin{width:16px;height:18px;border-radius:50%;border:3px solid #ffdc60;background:#eca12c;box-shadow:inset 2px 1px #c67022,0 2px #b37824}.keyIcon{font:22px system-ui;color:#ffdc60;margin-left:8px}
+#toast{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);background:#171629f2;color:#fff2cf;border:1px solid #ffd16d77;box-shadow:0 3px 12px #17172455;border-radius:10px;max-width:90%;text-align:center;padding:12px 18px;width:max-content;font-weight:600;pointer-events:none;animation:rise .2s}
+.bottom,.pad,.keytips{display:flex;align-items:center}
+.bottom{justify-content:space-between;gap:15px;background:#191b2a;border-block:1px solid #30324a;padding:clamp(9px,1.5dvh,18px) var(--edge)}
+#goal{font:650 clamp(16px,1.35vw,21px) Space;letter-spacing:-.4px}#region{font-size:11px;text-transform:uppercase;letter-spacing:1.35px;font-weight:700;color:#c4abff;margin-bottom:4px}
+.pad{gap:12px}.pad button{white-space:nowrap;font-size:14px;font-weight:650;height:43px;padding-inline:16px}.pad kbd{font-size:12px}#strike{border:1px solid #454761;background:#242539}#strike:hover{background:#36354d}#strike kbd{background:#464762}
+.keytips{justify-content:center;flex-wrap:wrap;gap:7px;color:#a7aec6;font-size:13px;padding:9px 0}.keytips b{font-size:12px;color:#edeafb}.keytips span{margin-inline:6px}
+#view{width:auto;gap:5px;padding:0 10px}#view:after{content:"Back to world"}.scene #magic{display:none}
+@media(max-width:780px){
+.pad button{flex:1;padding:0 10px}.pad kbd{display:none}.keytips{font-size:0;gap:0}.keytips>*{display:none}.keytips:after{content:"Tap to move, talk or attack.";font-size:14px}
+.hud{min-height:26px;font-size:11px;padding:4px 7px;gap:5px;border-radius:7px;border-width:1px}.coin{width:10px;height:12px;border-width:2px}.keyIcon,.heart{font-size:15px}.keyIcon{margin-left:3px}#health{width:58px;height:4px}#toast{font-size:12px;padding:8px}#view:after{display:none}
+}
+@media(max-width:550px){.bottom{flex-direction:column;align-items:stretch;gap:10px;padding:11px 14px}}
+#music.playing .ico{color:#c3a2ff}
+.music-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.music-row strong{font:600 19px Space}
+.music-row .secondary{min-width:100px}
+#musicVolume{width:100%;accent-color:#b99aff;height:24px;cursor:pointer}
+#musicReading{font-variant-numeric:tabular-nums;color:#d6c4ff}
+@media(max-width:440px){.top nav button{padding-inline:6px}.top .brand{font-size:16px;gap:4px}.top .avatar{width:26px;height:26px}.top .brand svg{width:23px}}
+@media(max-width:385px){.top .brand svg{display:none}.top nav{gap:0}.top nav button{padding-inline:5px}}

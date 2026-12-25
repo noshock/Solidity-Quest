@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Solidity Quest · The Emberfall Chronicles</title>
+<style>__FONTS__
+__CSS__</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand">__SWORD__<span>Solidity <b>Quest</b></span></div>
+<nav><button id="map" title="Quest map"><i data-i="map"></i><span>Quest map</span></button>
+<button id="guide" title="Learn Solidity" aria-label="Learn Solidity"><i data-i="book-open"></i><span>Learn Solidity</span></button>
+<button id="music" title="Music settings" aria-label="Music settings"><i data-i="music"></i><span>Music</span></button>
+<button id="sound" title="Turn effects on" aria-label="Toggle sound effects"></button>
+<button id="fullscreen" aria-label="Enter full screen" aria-keyshortcuts="F"></button></nav>
+<button class="player" id="profile" aria-label="Warrior profile"><span class="avatar">__HELMET__</span><span class="stats"><span><strong id="level">Lv. 1</strong><small id="xp">0 / 2700 XP</small></span><span class="track"><span id="fill"></span></span></span></button>
+</div></header>
+<section id="play" aria-label="Emberfall adventure">
+<div id="field">
+<canvas id="world" width="512" height="288" tabindex="0" aria-label="Move with WASD, arrows or a click. E to interact. Space to swing your sword."></canvas>
+<div class="hud vitals"><span class="heart">♥</span><span><strong id="hpText">100 HP</strong><span id="health"><span id="life"></span></span></span></div>
+<div class="hud wallet"><span class="coin"></span><strong id="goldCount">0</strong><span class="keyIcon">⚿</span><strong id="keyCount">0 / 2</strong></div>
+<div id="toast" role="status" hidden></div>
+<div id="bossBar" hidden><div><strong id="bossName"></strong><span id="bossStats"></span></div><div class="bossTrack"><span id="bossHp"></span></div></div>
+<button id="leavePractice" hidden title="Leave practice (Esc)">Exit practice</button>
+<button id="talkPrompt" hidden><kbd>E</kbd><span id="talkLabel"></span></button>
+</div>
+<div class="bottom">
+<div class="objective"><div id="region"></div><strong id="goal"></strong></div>
+<div class="pad"><button id="dash" hidden>Dash<kbd>Shift</kbd></button><button id="logbook" hidden><i data-i="terminal"></i> Code log</button><button id="strike"><i data-i="sword"></i>Attack <kbd>Space</kbd></button>
+<button class="primary" id="act">Talk <kbd>E</kbd></button></div></div>
+<div class="keytips">Click to move <span>·</span> <b>W A S D</b> or arrow keys to walk <span>·</span> <b>Space</b> to attack <span>·</span> <b>E</b> near a character to talk</div>
+</section>
+<dialog id="lesson" aria-labelledby="title">
+<section class="story">
+<div id="scene" class="scene">
+<img id="land" alt="A knight meets a wizard in a sunny medieval village">
+<div class="location"><i data-i="map-pin"></i><span id="place"></span></div>
+
+<div id="magic" aria-hidden="true"></div>
+<div id="reward" hidden></div>
+</div>
+<article class="panel">
+<div class="kicker"><span><i data-i="scroll-text"></i><span id="number"></span></span><span class="gold">__STAR__ +100 XP</span></div>
+<div id="exerciseNav" role="group" aria-label="Coding exercises"></div>
+<h1 id="title"></h1><p id="mission"></p>
+<div id="steps"></div>
+</article>
+</section>
+<section class="panel studio" id="studio">
+<div class="bar">
+<span class="file"><svg width="17" height="23" viewBox="0 0 22 32" fill="#b8a2ff"><path d="M6 0h10l-5 10H1zM11 22h10L16 32H6z"/><path opacity=".65" d="M16 0l5 10H11zM1 22h10L6 32z"/><path opacity=".85" d="M1 11h10L6 21zm10 10 5-10 5 10z"/></svg><span id="filename"></span></span>
+<div class="tools"><button id="reset" title="Reset code" aria-label="Reset code"><i data-i="rotate-ccw"></i></button><button id="max" aria-label="Expand editor" title="Expand editor"><i data-i="maximize"></i></button><button id="view" title="Back to world (Esc)" aria-label="Back to world"><i data-i="x"></i></button></div>
+</div>
+<div class="editor" id="editor">
+<div id="gutter" aria-hidden="true"><div id="nums"></div></div>
+<div id="codepane"><pre id="paint" aria-hidden="true"></pre><textarea id="code" aria-label="Solidity editor" maxlength="12000" wrap="off" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+</div>
+<div class="actions">
+<button class="hint" id="hint"><i data-i="lightbulb"></i>Hint</button>
+<button id="run" class="primary"><i data-i="play"></i> Run code <kbd>Ctrl ↵</kbd></button>
+</div>
+<div class="console">
+<div class="outputhead"><span><i data-i="terminal"></i>Console</span><small><em></em>Solidity 0.8.24</small></div>
+<div id="output" role="status"></div>
+</div>
+</section>
+</dialog>
+<dialog id="conversation" aria-labelledby="speakerName" aria-describedby="speech">
+<div class="talkHeader">
+<canvas id="face" width="56" height="56" aria-hidden="true"></canvas>
+<div><h2 id="speakerName"></h2><small id="speakerRole"></small></div>
+<button id="voiceToggle" aria-label="Mute voices"></button>
+<button id="leave" aria-label="End conversation" title="End conversation (Esc)"><i data-i="x"></i></button>
+</div>
+<p id="speech"></p>
+<div class="talkActions">
+<button id="listen"><i data-i="rotate-ccw"></i> Replay</button>
+<button id="accept" class="primary"></button>
+</div>
+</dialog>
+<dialog id="dialog"><div class="dialogtop"><h2 id="heading"></h2><button id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<script id="engine" type="application/octet-stream">__ENGINE__</script>
+<script>__APP__</script>
+</body></html>
