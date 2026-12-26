@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 work/worker.js
 outputs/Solidity Quest.html
+outputs/web/
 art-preview/lesson-audio/*.onnx
 art-preview/lesson-audio/*.bin
 .env
