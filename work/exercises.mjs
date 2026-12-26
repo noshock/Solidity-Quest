@@ -1,13 +1,5 @@
-// Each marked region becomes one editor blank. The optional second expression
-// is a compiling counterexample for the regression suite.
-function exercise(name,title,intro,steps,hint,body,tests,options={}){
- const source=(options.prefix??'')+'contract '+name+(options.base??'')+' {\n    '+body.replaceAll('\n','\n    ')+'\n}'
- const fill=(wrong=false)=>source.replace(/~([^~]+)~/g,(_,s)=>s.split('::')[wrong?1:0]??s.split('::')[0])
- return {file:name+'.sol',title,intro,tasks:steps.split('|'),hint,
-  tip:'Replace the blanks with Solidity. Press Tab to move to the next blank.',
-  template:source.replace(/~[^~]+~/g,'___'),sample:fill(),counterexample:fill(true),
-  tests:tests.replaceAll('$',name),...options}
-}
+import {exercise} from './exercise-kit.mjs'
+import {arcanaPairs} from './arcana.mjs'
 const e=exercise
 const make='$ q = new $(); '
 const reject=(call,msg)=>'require(!visitor.sendTo(address(q), abi.encodeCall(q.'+call+')), "'+msg+'"); '
@@ -428,5 +420,4 @@ function claim() external {
     require(ok);~
 }`,'try new ${value:1}(address(0)){revert("Reject the zero address.");} catch {} try new $(a){revert("Require funding.");}catch{} $ q=new ${value:17}(address(this));require(q.prize()==17 && q.winner()==address(this),"Initialize the winner and prize.");watch(q);'+reject('claim,()','Only the winner may claim.')+'q.claim();require(observed==0 && address(q).balance==0 && q.prize()==0,"Clear the prize before paying the winner.");(bool ok,)=address(q).call(abi.encodeCall(q.claim,()));require(!ok,"Prevent repeated claims."); $ r=new ${value:8}(address(visitor));require(visitor.sendTo(address(r),abi.encodeCall(r.claim,())) && address(visitor).balance==8,"Pay the selected winner.");',{immutable:['winner']})
 ]]
-
-
+exercises.push(...arcanaPairs)

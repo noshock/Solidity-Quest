@@ -1,10 +1,10 @@
 # Solidity Quest
 
-Solidity Quest is a playable pixel-art RPG for learning Solidity. Walk through five regions, talk to voiced mentors, and write contracts that change the game world.
+Solidity Quest is a playable pixel-art RPG for learning Solidity. Walk through six regions, talk to mentors, and write contracts that change the game world.
 
 ## Project guide
 
-[CURRICULUM.md](CURRICULUM.md) lists all 27 topics and 81 coding exercises. [work/README.md](work/README.md) documents the controls, audio, lessons and build process.
+[CURRICULUM.md](CURRICULUM.md) lists all 33 topics and 99 coding exercises. [work/README.md](work/README.md) documents the controls, audio, lessons and build process.
 
 ## Play or develop
 

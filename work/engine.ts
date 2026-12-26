@@ -1,5 +1,6 @@
 import {exercises} from './exercises.mjs'
-import {gradeExercise,probeSource} from './exercise-engine'
+import {arcanaPrimary} from './arcana.mjs'
+import {gradeExercise,probeSource,wallet} from './exercise-engine'
 import {gradeLab,subjectSource} from './lab-engine'
 import {gradeGuild,fixtures} from './guild-engine'
 import {createEVM} from '@ethereumjs/evm'
@@ -8,16 +9,34 @@ import {hexToBytes, bytesToHex} from '@ethereumjs/util'
 declare const Module:any
 const compile=Module.cwrap('solidity_compile','string',['string','number','number'])
 const reset=Module.cwrap('solidity_reset',null,[])
+// The labs' file IDs start after the last topic.
+const LABS=exercises.length,ARCANA=LABS-arcanaPrimary.length
+// A loop that never ends burns the gas of its whole call. The outer test call then
+// only reports a revert, so watch every inner call for the real cause.
+let gasBurned=false
+function watchGas(vm){
+ vm.events.on('afterMessage',(result,next)=>{
+  const {exceptionError,executionGasUsed}=result.execResult
+  if(exceptionError?.error==='out of gas'&&executionGasUsed>100000n)gasBurned=true
+  next?.()
+ })
+}
+function gasAdvice(source){
+ const code=source.replace(/\/\/.*|\/\*[^]*?\*\//g,'')
+ return 'Your code used up all its gas and never finished. '+(/\b(for|while|do)\b/.test(code)?
+  'A loop may be running forever. Change the index on every pass, and check that the condition can become false.':
+  'Check for a function that keeps calling itself or a very large array.')
+}
 async function solve({source,id,file,round=0}){
  const input={language:"Solidity",sources:{[file]:{content:source}},settings:{evmVersion:'shanghai',outputSelection:{'*':{'*':['evm.bytecode.object','evm.methodIdentifiers','abi']}}}}
- const extra=round?exercises[id]?.[round-1]:null
+ const extra=round?exercises[id]?.[round-1]:id<LABS?arcanaPrimary[id-ARCANA]:null
  if(extra){
   if(file!==extra.file)return {error:'Check the exercise file name.'}
   input.settings.outputSelection['*']['']=['ast']
   input.sources['Probe.sol']={content:probeSource(extra,id)}
  }else if(id>=9){
   input.settings.outputSelection['*']['']=['ast']
-  if(id>=27)input.sources['Subjects.sol']={content:subjectSource(id-27)}
+  if(id>=LABS)input.sources['Subjects.sol']={content:subjectSource(id-LABS)}
   if(id===19||id===24||id===26)input.sources['Fixtures.sol']={content:fixtures}
  }
  const out=JSON.parse(compile(JSON.stringify(input),0,0))
@@ -30,9 +49,10 @@ async function solve({source,id,file,round=0}){
  }
  const contract=out.contracts?.[file]?.[file.split('.')[0]]
  if(!contract?.evm.bytecode.object) return {error:'Keep the contract name '+file.split('.')[0]+' and its starter structure.'}
- const vm=await createEVM({common:new Common({chain:Mainnet,hardfork:Hardfork.Shanghai})})
+ const vm=await createEVM({common:new Common({chain:Mainnet,hardfork:Hardfork.Shanghai}),customPrecompiles:[wallet]})
+ watchGas(vm)
  if(extra)return gradeExercise(vm,out,extra)
- if(id>=27)return gradeLab(vm,contract,out.contracts['Subjects.sol'],id)
+ if(id>=LABS)return gradeLab(vm,contract,out.contracts['Subjects.sol'],id-LABS)
  if(id>=9)return gradeGuild(vm,out,file,id)
  const code=contract.evm.bytecode.object
  const deployed=await vm.runCall({data:hexToBytes(('0x'+code) as any),gasLimit:2000000n})
@@ -165,6 +185,11 @@ async function solve({source,id,file,round=0}){
  return {check:[true,true,true]}
 }
 self.onmessage=async e=>{
- try{self.postMessage(await solve(e.data))}
- catch(err){self.postMessage({error:err.message||'Could not run this contract.'})}
+ gasBurned=false
+ let result
+ try{result=await solve(e.data)}
+ catch(err){result={error:err.message||'Could not run this contract.'}}
+ // Keep the checks that passed, then explain the one that ran out of gas.
+ if(result.error&&gasBurned)result.error=[...result.error.split('\n').filter(line=>line.startsWith('✓')),gasAdvice(e.data.source)].join('\n')
+ self.postMessage(result)
 }

@@ -20,23 +20,27 @@ function drawTrailMarker(){
 function frame(now){
  const dt=Math.min(.04,(now-last)/1000);last=now
  requestAnimationFrame(frame)
- if(modal.open||document.hidden||(editorDialog.open&&!fieldNeedsPaint))return
+ // A paused world still repaints once after a resize clears the canvas.
+ const paused=modal.open||editorDialog.open
+ if(document.hidden||(paused&&!fieldNeedsPaint))return
  fieldNeedsPaint=false
  if(conversation.open){time+=dt;animateDialogue()}
- else if(!editorDialog.open)step(dt)
+ else if(!paused)step(dt)
  followHero()
  g.save();g.translate(-camX+(shake>0?ri(3)-1:0),-camY+(shake>0?ri(3)-1:0))
- g.drawImage(terrain,0,0,W,levelHeight)
+ g.drawImage(terrain,LEFT,0,MAPW,levelHeight)
+ atmosphere.flow()
  if(room>=ISLES)animateIsle()
  else scenery.animate(gate)
+ atmosphere.banks()
  if(route.length){
  for(let i=2;i<route.length;i+=3)r(route[i].x,route[i].y,2,2,'#fffad2c9')
  const end=route.at(-1)
  g.strokeStyle=snow;g.beginPath();g.ellipse(end.x,end.y,7,4,0,0,7);g.stroke()
  }
  for(const item of loot)drop(item.x,item.y,item.kind)
- mobs.forEach(m=>m.boss?drawZones(m):enemies.warning(m))
- const entities=[{y:hero.y,paint:combat.knight},...mobs.map(m=>({y:m.y,paint:()=>m.boss?keep.drake(m):enemies.draw(m)}))]
+ mobs.forEach(m=>m.boss?drawZones(m):m.guard?foeArt.warning(m):enemies.warning(m))
+ const entities=[{y:hero.y,x:hero.x,paint:combat.knight},...mobs.map(m=>({y:m.y,x:m.x,paint:()=>m.boss?keep.drake(m):m.guard?foeArt.draw(m):enemies.draw(m)}))]
  const actor=CAST[room]
  if(room===0&&studied(0)){
   g.save();g.translate(actor.x+20,actor.y-23+Math.round(2*sin(time*3)))
@@ -46,20 +50,22 @@ function frame(now){
   g.save();g.translate(actor.x+17,actor.y+10)
   shadow(0,0,10,2);fox(g,time);g.restore()
  }})
- entities.push({y:actor.y,paint:()=>room===3?keep.forge():castArt.draw(worlds[room].mentor??room,actor.x,actor.y)})
- if(room===3&&!passed())entities.push({y:162,paint:()=>keep.drake({x:295,y:162,hp:360,max:360})})
- entities.sort((a,b)=>a.y-b.y).forEach(e=>e.paint())
+ entities.push({y:actor.y,x:room===3?undefined:actor.x,paint:()=>room===3?keep.forge():castArt.draw(worlds[room].mentor??room,actor.x,actor.y)})
+ if(room===3&&!passed())entities.push({y:162,x:295,paint:()=>keep.drake({x:295,y:162,hp:360,max:360})})
+ entities.sort((a,b)=>a.y-b.y).forEach(e=>e.x===undefined?e.paint():atmosphere.walker(e.x,e.y,e.paint))
  combat.weapon()
  combat.effects()
- mobs.forEach(m=>{if(!m.boss)enemies.bar(m)})
+ atmosphere.air()
+ foeArt.shots()
+ mobs.forEach(m=>{if(!m.boss&&!m.elite)enemies.bar(m)})
  updateTalkPrompt()
  if(!conversation.open&&!inTalkRange()){
   if(!passed())beacon(actor.x,actor.y-54)
   else if(room!==3&&room<ISLES)speechBubble(actor.x,actor.y-51)
  }
  if(room!==3&&passed()&&isleReady()&&!mobs.length&&(room!==1||state.keys===2))beacon(exitSpot().x,exitSpot().y-28,'>')
- for(let i=0;i<31;i++){
- const u=(i*37+sin(i+time)*5)%512,v=(i*97-time*(4+i%3)+1e6)%levelHeight
+ for(let i=0;i<43;i++){
+ const u=LEFT+(i*37+sin(i+time)*5+MAPW)%MAPW,v=(i*97-time*(4+i%3)+1e6)%levelHeight
  if(sin(time*1.5+i)>.12)r(u,v,i%2+1,1,'#fff2a6aa')
  }
  for(const p of particles){
@@ -78,8 +84,10 @@ function point(e){
  const actor=CAST[room]
  if(room>=ISLES){
   if(!passed()&&Math.abs(pos.x-actor.x)<21&&pos.y>=actor.y-60&&pos.y<=actor.y+8)return npcTarget()
-  if(passed()&&dist(pos,exitSpot())<34)return nextSignal()
-  if(passed()&&!isleReady()&&dist(pos,{x:nextSignal().x,y:nextSignal().y-10})<22)return nextSignal()
+  const foe=mobs.find(m=>Math.hypot(pos.x-m.x,pos.y-m.y+12)<(m.elite?28:21))
+  if(foe)return foe
+  if(passed()&&dist(pos,exitSpot())<34)return nextTarget()
+  if(passed()&&!isleReady()&&dist(pos,{x:nextSignal().x,y:nextSignal().y-10})<22)return nextTarget()
   return pos
  }
  if(room===3){

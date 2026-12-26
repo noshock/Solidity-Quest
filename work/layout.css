@@ -190,7 +190,35 @@ body{
 @media(max-width:850px),(max-height:600px){
  #exerciseNav:not([hidden]){margin:6px 0 2px;gap:3px}
  #exerciseNav button{font-size:11px;padding:5px 0}
- #exerciseNav svg{display:none}
+ #exerciseNav svg{width:11px;height:11px;flex:none}
 }
 @media(max-height:500px) and (max-width:700px){#exerciseNav button{white-space:normal}}
 
+/* Phones: every control is at least 38 pixels, big enough for a finger. */
+@media(max-width:600px),(max-height:500px){
+ .top nav button{min-width:40px;height:40px;padding:0;justify-content:center}
+ .top .ico{width:20px;height:20px}
+ .top .player{min-width:40px;height:40px;padding:0;justify-content:center}
+ .actions .primary{white-space:nowrap}
+ .top,.expanded .top{height:44px}
+ .pad button,.actions button{height:40px}
+ #lesson .bar{height:42px}
+ #lesson .tools button,#lesson #view{width:40px;height:40px;padding:0;justify-content:center}
+ #lesson .editor{font-size:14px}
+ #lesson #output{font-size:13px}
+ #exerciseNav button{min-height:38px;font-size:12px}
+}
+@media(max-width:600px) and (min-height:501px){
+ #lesson article{padding-right:56px}
+}
+/* iPhones zoom the page when a smaller text field gets the focus. */
+@supports(-webkit-touch-callout:none){
+ @media(pointer:coarse){#lesson .editor{font-size:16px}}
+}
+@media(max-width:345px){.actions{gap:5px;padding-inline:7px}.actions button{padding-inline:9px}}
+/* Tablets keep their layout, with taller targets for a finger. Some report a mouse,
+   so the size of the screen counts too. */
+@media(pointer:coarse),(max-width:1180px){
+ #exerciseNav button,.voiceStrip button,.talkHeader button,#listen{min-height:38px}
+ .voiceStrip button,.talkHeader button{min-width:38px;justify-content:center}
+}

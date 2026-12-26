@@ -78,6 +78,7 @@
 /* Spoken explanations share the existing lesson progress row. */
 .voiceStrip{display:flex;align-items:center;gap:3px;margin-left:auto;letter-spacing:0;text-transform:none}
 .voiceStrip button{padding:7px;gap:6px;color:#ded7fa;font:600 13px Inter}
+.voiceStrip small{font:500 12px Inter;color:#bcb6d8;padding-right:5px}
 .voiceStrip button:hover{background:#413657;color:white}
 .voiceStrip .ico{width:17px;height:17px}
 #lessonPlay{background:#372d54;color:#e4d4ff;padding-inline:11px;min-width:96px}
@@ -100,3 +101,9 @@
 #spokenText .activeWord{color:#ffe196;background:#57426d;border-radius:3px}
 @media(max-width:420px){.studyProgress i{display:none}.voiceStrip{gap:0}}
 @media(max-width:335px){.studyProgress{flex-wrap:wrap}}
+@media(max-width:600px),(max-height:500px){
+ .voiceStrip button{min-width:38px;min-height:38px;justify-content:center}
+ .voiceStrip .ico{width:19px;height:19px}
+ .academy .dialogtop button{width:40px;height:40px;padding:0;justify-content:center}
+ .options button,#forward{min-height:42px}
+}

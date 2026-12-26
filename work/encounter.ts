@@ -40,12 +40,13 @@ function spawnKeep(){
  }else mobs.push({boss:true,x:295,y:162,hp:360,max:360,armor:10,flash:0,cast:0,blast:0,wait:1.1,awake:false,zones:[]})
 }
 function arenaUI(){
- const inHall=room===3,b=mobs.find(m=>m.boss)
+ const inHall=room===3,b=mobs.find(m=>m.boss||m.elite&&m.awake)
  $('dash').hidden=!inHall
  $('leavePractice').hidden=!practiceSave
  $('bossBar').hidden=!b
  if(!b)return
  $('bossHp').style.width=b.hp/b.max*100+'%'
+ if(b.elite){$('bossName').textContent=bestiary[room-ISLES].name;$('bossStats').textContent=b.hp+' HP';return}
  $('bossStats').textContent=b.hp+' HP · '+b.armor+' armor'
  $('bossName').textContent=b.armor===20?'Ash Drake · Enraged':'Ash Drake'
 }

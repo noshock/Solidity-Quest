@@ -2,7 +2,7 @@
 
 Players start with a lantern tutorial, then complete three coding exercises for each topic. The filenames below identify contracts in the editor. Their starter code lives in the lesson data.
 
-The testing hall and 15 final review questions follow the last chapter.
+The testing hall and 15 final review questions follow High Citadel. Passing them ends the original story and opens the Astral Reach.
 
 ## Emberfall
 
@@ -175,3 +175,43 @@ The testing hall and 15 final review questions follow the last chapter.
 1. Build the guild bounty (Bounty.sol)
 2. Publish funded bounties (BountyBoard.sol)
 3. Deliver the final prize (PrizePool.sol)
+
+## Astral Reach
+
+This advanced chapter unlocks after the final review. Eldrin, Lyra and Torren narrate its lessons.
+
+### 28 · ERC-20 tokens · Ember Mint
+
+1. Strike the guild coin (Coin.sol)
+2. Trust a courier (Allowance.sol)
+3. Mint and burn (Mint.sol)
+
+### 29 · ERC-721 and NFTs · Relic Gallery
+
+1. Catalogue the relics (Relic.sol)
+2. Lend with permission (Gallery.sol)
+3. Accept a relic safely (Keeper.sol)
+
+### 30 · Reentrancy · Mirror Caverns
+
+1. Prove the flaw (Intruder.sol)
+2. Close the second door (Mirror.sol)
+3. Lock the bell tower (Guard.sol)
+
+### 31 · Hashing and signatures · Sealwright Tower
+
+1. Keep a sealed vow (Vow.sol)
+2. Verify the warden’s seal (Seal.sol)
+3. Redeem a voucher once (Voucher.sol)
+
+### 32 · Factories and CREATE2 · Star Foundry
+
+1. Awaken the golems (Foundry.sol)
+2. Pack the starlight chests (Chests.sol)
+3. Chart a star before it exists (Starmap.sol)
+
+### 33 · Delegatecall and upgrades · Hall of Masks
+
+1. Borrow another’s skill (Mask.sol)
+2. Build an upgradeable shell (Proxy.sol)
+3. Upgrade without losing data (CounterV2.sol)

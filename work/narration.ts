@@ -7,6 +7,7 @@ let spokenLesson='',questionKey=''
 let captions=false
 try{captions=localStorage.getItem('emberfall-captions')==='yes'}catch{}
 const voiceStrip='<div class="voiceStrip">'+
+ '<small id="captionsOnly" hidden>Captions only</small>'+
  '<button id="lessonPlay" type="button">Play voice</button>'+
  '<button id="lessonReplay" type="button" aria-label="Replay explanation" title="Replay explanation">'+icon('rotate-ccw')+'</button>'+
  '<button id="lessonCC" type="button" aria-label="Lesson captions" title="Lesson captions">CC</button>'+
@@ -16,11 +17,12 @@ function showCaptions(){
  cancelAnimationFrame(captionFrame)
  const box=$('spokenText')
  if(!box||!spokenLesson)return
- box.hidden=!captions
+ const shown=captions&&!!LESSON_AUDIO[spokenLesson].src
+ box.hidden=!shown
  const repeated=$('transcriptCopy')
- if(repeated)repeated.hidden=captions&&spokenLesson===questionKey
+ if(repeated)repeated.hidden=shown&&spokenLesson===questionKey
  $('lessonCC').setAttribute('aria-pressed',String(captions))
- if(!captions)return
+ if(!shown)return
  const clip=LESSON_AUDIO[spokenLesson]
  if(!clip.words){box.textContent=clip.line;return}
  const i=clip.words.findIndex(([,start,end])=>start<=narrator.currentTime&&narrator.currentTime<end)
@@ -34,6 +36,10 @@ function showCaptions(){
 function updateNarrator(){
  mixMusic()
  if(!spokenLesson||!$('lessonPlay'))return
+ // Without a recording, the page text is the caption. Hide the voice controls.
+ const silent=!LESSON_AUDIO[spokenLesson].src
+ $('captionsOnly').hidden=!silent
+ for(const id of ['lessonPlay','lessonReplay','lessonCC','lessonMute'])$(id).hidden=silent
  const playing=!narrator.paused&&!narrator.ended
  const label=playing?'Pause':narrator.ended?'Replay':narrator.currentTime>0?'Resume':'Play voice'
  const pause='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>'
@@ -55,7 +61,7 @@ function stopNarration(){
  mixMusic()
 }
 function playNarration(){
- if(!spokenLesson||!modal.open||voiceMuted||document.hidden)return
+ if(!spokenLesson||!LESSON_AUDIO[spokenLesson].src||!modal.open||voiceMuted||document.hidden)return
  const key=spokenLesson
  narrator.play().catch(()=>{
   // Some browsers need a click before the very first lesson can speak.
@@ -65,9 +71,10 @@ function playNarration(){
 function narrate(key:string){
  narrator.pause()
  spokenLesson=key
- narrator.src=LESSON_AUDIO[key].src
  captionIndex=-2
  const clip=LESSON_AUDIO[key]
+ if(clip.src)narrator.src=clip.src
+ else{narrator.removeAttribute('src');narrator.load()}
  $('spokenText').innerHTML=clip.words?clip.words.map(([word])=>'<span>'+clean(word)+'</span>').join(' '):clean(clip.line)
  $('voiceElapsed').style.transform='scaleX(0)'
  updateNarrator()

@@ -39,16 +39,32 @@ const keep=(()=>{
   })
  }
  function hall(){
-  r(0,0,1024,576,'#61243b')
-  for(let y=200;y<576;y+=4)for(let j=0;j<56;j++){
-   const x=ri(1024)
+  const left=LEFT*2,wide=MAPW*2,right=RIGHT*2
+  r(left,0,wide,576,'#61243b')
+  for(let y=200;y<576;y+=4)for(let j=0;j<76;j++){
+   const x=left+ri(wide)
    if(x<110||x>914||y>490)r(x,y,ri(70)+8,5,pick(['#fb5325','#eb462a','#8e2435','#ff792a','#ffa72b']))
   }
-  masonry(0,0,1024,212,18)
-  r(0,0,1024,212,'#200e36b3')
-  for(const x of [56,247,428,596,777,968])windowArch(x)
-  for(let y of [165,188])masonry(0,y,1024,25,12)
-  for(const x of [149,340,512,684,875])column(x,195)
+  masonry(left,0,wide,212,18)
+  r(left,0,wide,212,'#200e36b3')
+  for(const x of [-134,56,247,428,596,777,968,1158])windowArch(x)
+  for(let y of [165,188])masonry(left,y,wide,25,12)
+  for(const x of [-41,149,340,512,684,875,1065])column(x,195)
+  // Guard galleries stand beyond the lava channels on both sides.
+  for(const side of [left,1034]){
+   r(side,201,182,330,black);masonry(side,204,182,322,21);r(side,204,182,322,'#21194166')
+   const mid=side+91,edge=side<0?side+170:side
+   r(mid-27,204,54,322,black);r(mid-23,204,46,322,'#751f43')
+   for(const d of [-20,18])r(mid+d,204,2,322,brass)
+   for(let y=250;y<520;y+=67)gem(mid,y,11,'#bc2f45')
+   r(edge,201,12,330,black);r(edge+3,201,6,330,trim);r(edge+4,201,2,330,brass)
+   for(let y=222;y<526;y+=48)gem(edge+6,y,9,'#ff7432')
+   for(const y of [330,490])for(const d of [-58,58]){
+    oval(mid+d,y,24,8,black);masonry(mid+d-18,y-30,36,31,10)
+    r(mid+d-21,y-35,42,8,black);r(mid+d-20,y-34,40,3,brass)
+    g.save();g.translate(mid+d,y-33);g.scale(1.6,1.6);golem(0,0,1,'#857a99','#ff8a3c');g.restore()
+   }
+  }
   r(92,201,840,338,black);masonry(96,202,832,327,21)
   r(96,202,832,327,'#21194188')
   for(const i of [0,1,2,3])r(96,201+i*9,832,9,'#1a1233'+['9a','73','55','32'][i])
@@ -87,7 +103,7 @@ const keep=(()=>{
     r(x-28,y-76,56,6,brass);gem(x,y-62,8,'#ff6035')
    }
   }
-  for(let x=8;x<1010;x+=43)masonry(x,540+ri(5),42,36,12)
+  for(let x=left+8;x<right-10;x+=43)masonry(x,540+ri(5),42,36,12)
   for(const x of [48,976])halo(x,360,253,'#ff59285c')
  }
  function firelight(){
@@ -99,8 +115,8 @@ const keep=(()=>{
    }
    oval(x,y-6,10,12,brass);oval(x+2,y-4,5,9,sun)
   }
-  for(let j=0;j<65;j++){
-   const t=(time*.29+j*.273)%1,x=(j*37)%1024
+  for(let j=0;j<89;j++){
+   const t=(time*.29+j*.273)%1,x=LEFT*2+(j*37)%(MAPW*2)
    r(x+sin(j+t*7)*9,530-t*(127+j*4),2,4,j%2?brass:fire)
   }
  }

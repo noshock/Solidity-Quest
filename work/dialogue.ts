@@ -10,7 +10,7 @@ const inTalkRange=()=>!(room>=3&&passed())&&dist(hero,CAST[room])<=34
 const questAction=()=>mobs.length?'Fight':room===1&&state.keys<2?'Collect':'Enter'
 function updateTalkPrompt(){
  const actor=CAST[room],near=inTalkRange(),btn=$('talkPrompt')
- const action=room>=ISLES?(passed()?(isleReady()?'Enter':'Trace'):near?'Learn':'Approach'):room===3?(!passed()?'Forge':mobs.length?'Fight':practiceSave?'Replay':'Badge'):near?'Talk':!passed()?'Approach':questAction()
+ const action=room>=ISLES?(passed()?(isleReady()?'Enter':signalGuard()?'Fight':'Trace'):near?'Learn':'Approach'):room===3?(!passed()?'Forge':mobs.length?'Fight':practiceSave?'Replay':'Badge'):near?'Talk':!passed()?'Approach':questAction()
  if($('act').dataset.action!==action){
   $('act').dataset.action=action
   $('act').innerHTML=action+' <kbd>E</kbd>'

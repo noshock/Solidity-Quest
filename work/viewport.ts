@@ -6,7 +6,8 @@ let viewWidth=W,viewHeight=H,fieldNeedsPaint=true
 function fitField(){
  const rect=field.getBoundingClientRect()
  if(!rect.width||!rect.height)return
- const scale=Math.max(rect.width/W,rect.height/levelHeight,Math.min(rect.width/248,rect.height/288))
+ // Never show past the map. Otherwise aim for a view about 360 units tall.
+ const scale=Math.max(rect.width/MAPW,rect.height/levelHeight,Math.min(rect.width/290,rect.height/360))
  viewWidth=Math.max(1,Math.round(rect.width/scale))
  viewHeight=Math.max(1,Math.round(rect.height/scale))
  if(world.width!==viewWidth*2||world.height!==viewHeight*2){
@@ -25,7 +26,7 @@ function followHero(){
  const actor=CAST[room]
  const x=conversation.open?(hero.x+actor.x)/2:hero.x
  const y=conversation.open?actor.y:hero.y
- camX=Math.min(W-w,Math.max(0,Math.round(x-w/2)))
+ camX=Math.min(RIGHT-w,Math.max(LEFT,Math.round(x-w/2)))
  const anchor=conversation.open?.43:northTrail(room)?.67:.56
  camY=Math.min(levelHeight-h,Math.max(0,Math.round(y-h*anchor)))
 }
@@ -41,24 +42,32 @@ function fullScreenUI(){
  fullButton.setAttribute('aria-label',fullButton.title)
  fitField()
 }
+let fullWait:any
 async function toggleFullScreen(){
  if(document.fullscreenElement){
   await document.exitFullscreen()
  }else if(root.classList.contains('immersive')){
   root.classList.remove('immersive')
  }else{
-  try{
-   await root.requestFullscreen()
-  }catch{
-   // Embedded browsers may disallow fullscreen. Reclaim space within their tab.
-   root.classList.add('immersive')
+  // Fill the tab at once. Embedded browsers may refuse full screen or never
+  // answer the request, so nothing here waits for a reply.
+  root.classList.add('immersive')
+  const explain=()=>{
+   clearTimeout(fullWait)
+   if(!document.fullscreenElement&&root.classList.contains('immersive'))tell('This browser blocks full screen, so the game fills its tab. For full screen, open the game in Chrome or Edge.',6000)
   }
+  clearTimeout(fullWait);fullWait=setTimeout(explain,1200)
+  try{root.requestFullscreen().catch(explain)}catch{explain()}
  }
  fullScreenUI()
  if(!editorDialog.open&&!conversation.open&&!modal.open)world.focus({preventScroll:true})
 }
 fullButton.onclick=toggleFullScreen
-document.addEventListener('fullscreenchange',fullScreenUI)
+document.addEventListener('fullscreenchange',()=>{
+ // Real full screen replaces the fallback, so leaving it restores the layout.
+ root.classList.remove('immersive')
+ fullScreenUI()
+})
 window.addEventListener('keydown',e=>{
  if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented||modal.open||conversation.open)return
  if(e.code==='Escape'&&root.classList.contains('immersive')&&!$('studio').classList.contains('wide')){

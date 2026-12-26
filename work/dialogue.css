@@ -46,3 +46,6 @@
 @media(max-height:580px) and (min-width:740px){
  #conversation{width:min(43vw,520px);margin-right:var(--gap)}
 }
+@media(max-width:600px),(max-height:500px){
+ .talkHeader button,#listen{min-width:38px;min-height:38px;justify-content:center}
+}

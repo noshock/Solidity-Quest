@@ -85,9 +85,9 @@ $('run').onclick=execute
 function badge(){
  const won=state.champion
  display(won?'Cinderkeep restored':'Sunstone Gate cleared','<div class="badge">'+icon('award')+'<h2>'+(won?'Drakebreaker':'Emberfall Initiate')+'</h2><p>'+clean(state.hero)+' · Level '+playerLevel()+' · '+earned()*100+' XP</p></div><p>'+(won?'Your armor check powered the Ember Blade. You defeated the Ash Drake and earned both Emberfall badges.':'Beyond the gate, an Ash Drake guards the forge. Write your next contract to pierce its armor.')+'</p><button id="beyond" class="primary">'+(won?'Continue journey':'Enter Cinderkeep')+'</button><button id="seeMap" class="secondary">Review quests</button><button id="again" class="secondary">Start over</button>')
- $('beyond').onclick=()=>won?navigate(Math.min(FINAL,ISLES+state.crossed)):navigate(3)
+ $('beyond').onclick=()=>won?navigate(nextRoute()):navigate(3)
  $('again').onclick=()=>{
-  display('Restart all 27 quests?','<p>Start again with blank code and zero XP. This replaces your saved progress and badges.</p><button id="restart" class="primary">Start over</button><button id="stay" class="secondary">Keep my progress</button>')
+  display('Restart all '+worlds.length+' quests?','<p>Start again with blank code and zero XP. This replaces your saved progress and badges.</p><button id="restart" class="primary">Start over</button><button id="stay" class="secondary">Keep my progress</button>')
   $('restart').onclick=()=>{state={...fresh(),sound:state.sound};soundIcon();navigate(0);requestAnimationFrame(introduce)}
   $('stay').onclick=badge
  }

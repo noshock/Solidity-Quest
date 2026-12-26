@@ -11,7 +11,7 @@ header{background:#11121def;border-bottom:1px solid var(--line)}
 nav button,.tools button,.dialogtop button{padding:10px}
 nav button:hover,.tools button:hover,.dialogtop button:hover,.hint:hover,.route:hover:not(:disabled){background:#292b3f;color:white}
 .player{border-left:1px solid var(--line);border-radius:0;padding-left:24px;gap:12px}.avatar{background:linear-gradient(145deg,#55417a,#262441);border:1px solid #73609a;border-radius:11px;display:grid;place-items:center;width:43px;height:43px}.avatar svg{width:37px}
-.stats{width:132px;font-size:14px}.stats>span:first-child{justify-content:space-between;gap:8px}.stats small{font-weight:550;color:#bec2d6;font-size:12px}
+.stats{width:max-content;min-width:132px;font-size:14px}.stats>span:first-child{justify-content:space-between;gap:8px}.stats strong,.stats small{white-space:nowrap}.stats small{font-weight:550;color:#bec2d6;font-size:12px}
 .track{display:block;height:7px;background:#313144;border-radius:8px;margin-top:7px;overflow:hidden}#fill{display:block;height:100%;background:linear-gradient(90deg,#9163ff,#c09afa);transition:width .5s}
 main.wrap{display:grid;grid-template-columns:1.03fr 1fr;gap:22px;padding:24px 0 28px;min-height:calc(100dvh - 77px);max-width:100%}
 .story,.studio{min-width:0;display:flex;flex-direction:column}.story{gap:18px}

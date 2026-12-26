@@ -47,6 +47,7 @@ const scenery=(()=>{
   if(room===0)return Math.min(trail,x<256?Math.abs(y-196):Math.abs(y-385))
   return Math.min(trail,Math.hypot(x-178,(y-352)*.94)-28,Math.hypot(x-328,(y-166)*.72)-34)
  }
+ const spread=()=>ri(MAPW*2)-PAD*2
  function ground(bx){
   const forest=room===1,castle=room===2
   const grass=forest?['#296357','#347959','#438e5b','#54a65f','#66b85f','#82c85c','#9bd161']:
@@ -54,20 +55,20 @@ const scenery=(()=>{
   const dirt=castle?['#8a7177','#aa8981','#ba9d8c','#c4a894','#cbb49d','#dec9a7']:
    ['#b57c49','#d69b54','#e3ae61','#ecbc70','#f3c777','#ffdb8b']
   // Broad overlapping patches of sunlight with small, irregular edges.
-  const img=g.createImageData(1024,levelHeight*2),data=new Uint32Array(img.data.buffer)
+  const img=g.createImageData(MAPW*2,levelHeight*2),data=new Uint32Array(img.data.buffer)
   const pack=c=>parseInt('ff'+c.slice(5,7)+c.slice(3,5)+c.slice(1,3),16)
   const lawn=grass.map(pack),path=dirt.map(pack)
-  for(let j=0;j<levelHeight;j++)for(let i=0;i<512;i++){
+  for(let j=0;j<levelHeight;j++)for(let i=LEFT;i<RIGHT;i++){
    const d=distance(i,j,bx)+1.5*sin(i*.13+j*.09)+sin(j*.37-i*.38)+rand()*2
    const v=sin(i*.052+j*.031)+sin(i*.023-j*.15)+sin(i*.17+j*.22)*.45+sin(i*.43-j*.6)*.2+rand()*.42
    const light=3+v*.86-Math.max(0,Math.abs(j-levelHeight*.53)-levelHeight*.27)*.04
    const color=d>20?lawn[Math.max(0,Math.min(6,Math.floor(light)))]:path[d>18?0:d>16?1:Math.min(4,Math.floor(3.1+v*.37))]
-   const u=j*2048+i*2
-   data[u]=data[u+1]=data[u+1024]=data[u+1025]=color
+   const wide=MAPW*2,u=j*wide*2+(i+PAD)*2
+   data[u]=data[u+1]=data[u+wide]=data[u+wide+1]=color
   }
   g.putImageData(img,0,0)
-  for(let i=0;i<levelHeight*29;i++){
-   const x=ri(1024),y=ri(levelHeight*2),d=distance(x/2,y/2,bx)
+  for(let i=0;i<levelHeight*40;i++){
+   const x=spread(),y=ri(levelHeight*2),d=distance(x/2,y/2,bx)
    if(d>19){
     if(d<22||i%12===0)tuft(x,y,forest)
     else{
@@ -84,15 +85,15 @@ const scenery=(()=>{
    }
   }
   for(let y=0;y<levelHeight*2;y+=castle?12:15){
-   for(let x=ri(21);x<1024;x+=19+ri(12)){
+   for(let x=ri(21)-PAD*2;x<RIGHT*2;x+=19+ri(12)){
     if(distance(x/2,y/2,bx)>14||(!castle&&ri(4)!==0))continue
     const a=x-2,b=y+ri(3),w=12+ri(10)
     r(a,b+2,w,7,dirt[1]);r(a+2,b+1,w-4,10,dirt[1])
     r(a,b+1,w,6,dirt[4]);r(a+2,b,w-4,9,dirt[4]);r(a+2,b,w-5,2,dirt[5]);r(a+1,b+2,3,3,dirt[5])
    }
   }
-  for(let i=0;i<190;i++){
-   const x=ri(1024),y=ri(levelHeight*2)
+  for(let i=0;i<260;i++){
+   const x=spread(),y=ri(levelHeight*2)
    if(distance(x/2,y/2,bx)<25)continue
    const color=pick(forest?['#b9a1ff','#fffecb','#67fff7','#ffd973']:flowers)
    for(let j=0;j<5;j++)flower(x+ri(25)-12,y+ri(13)-6,j?color:snow)
@@ -133,9 +134,8 @@ const scenery=(()=>{
    }
   }
  }
- function evergreen(x,y,s){
+ function evergreen(x,y,s,tones=['#152b3c','#114449','#0d6058','#198065','#32a36c','#66bf72','#a9de7c']){
   at(x,y,()=>{
-   const tones=['#152b3c','#114449','#0d6058','#198065','#32a36c','#66bf72','#a9de7c']
    for(let i=0;i<4;i++){
     const w=Math.round(s*(39-7*i)),b=-Math.round(s*13*i)
     for(let k=-w;k<=w;k++){
@@ -212,8 +212,9 @@ const scenery=(()=>{
   r(x-1,y-3,3,6,'#fffbd2');r(x-7,y-8,15,3,deep);r(x-5,y-10,11,3,bark);r(x-2,y-12,5,3,wood)
   r(x-4,y+7,9,2,cedar);halo(x,y,25,'#ffc44e71')
  }
- function tiles(id){
-  const col=id===1?['#24243e','#293462','#3a5290','#4a72b0','#628fd5','#8ac2ee','#c7efff']:
+ // Later stages pass their own roof and wall colours.
+ function tiles(id,look=null){
+  const col=look?look.roof:id===1?['#24243e','#293462','#3a5290','#4a72b0','#628fd5','#8ac2ee','#c7efff']:
    id===2?['#46203c','#692337','#912c38','#bb3738','#de4e39','#f87346','#ffab63']:
    ['#4a2538','#842e34','#b3412c','#db5830','#f27531','#ff9c42','#ffc563']
   p(deep,-86,-71,-57,-137,57,-137,86,-71,86,-65,-86,-65)
@@ -237,12 +238,12 @@ const scenery=(()=>{
   r(-61,-140,122,9,col[0]);r(-60,-139,120,6,col[3]);r(-60,-139,120,2,col[6])
   for(let j=-56;j<60;j+=12){r(j,-139,2,6,col[1]);r(j+2,-139,1,4,col[5])}
  }
- function cottage(x,y,id){
+ function cottage(x,y,id,look=null){
   at(x,y,()=>{
    shadow(8,1,83,12)
    r(-71,-75,142,76,deep)
    masonry(-68,-28,136,26,10,true)
-   r(-66,-72,132,49,'#dea15b');r(-65,-61,130,31,'#ffdc93')
+   r(-66,-72,132,49,look?look.wall[0]:'#dea15b');r(-65,-61,130,31,look?look.wall[1]:'#ffdc93')
    for(const k of [-68,-27,20,61]){
     r(k,-72,8,51,wood);r(k+1,-71,4,47,bark);r(k+1,-62,2,37,cedar)
    }
@@ -282,11 +283,11 @@ const scenery=(()=>{
    for(let j=-72;j<73;j+=12){r(j,-68,7,12,wood);r(j,-64,5,6,bark);r(j,-61,4,2,honey)}
    masonry(34,-152,22,40,8,false)
    r(30,-156,30,8,deep);r(31,-155,28,5,'#ac7971');r(31,-155,28,2,'#ffc186')
-   tiles(id)
+   tiles(id,look)
    // Projecting gable with a timber frame and round attic window.
    p('#51223877',-45,-65,3,-121,58,-65)
    p(wood,-46,-61,0,-125,46,-61)
-   p('#f8c681',-34,-66,0,-113,34,-66)
+   p(look?look.wall[1]:'#f8c681',-34,-66,0,-113,34,-66)
    r(-3,-111,6,49,bark);r(-32,-73,64,5,bark)
    for(const side of [-1,1]){
     for(let j=0;j<=48;j++){
@@ -314,8 +315,8 @@ const scenery=(()=>{
    }
   })
  }
- function masonry(x,y,w,h,row,warm=false){
-  const c=warm?['#664550','#a16b58','#be8867','#d9a37a','#ffd399']:['#38334e','#5d5874','#726e88','#898497','#bbb2b2']
+ function masonry(x,y,w,h,row,warm:boolean|string[]=false){
+  const c=Array.isArray(warm)?warm:warm?['#664550','#a16b58','#be8867','#d9a37a','#ffd399']:['#38334e','#5d5874','#726e88','#898497','#bbb2b2']
   r(x,y,w,h,c[0])
   for(let j=0;j<h;j+=row){
    const v=y+j,b=Math.min(row,h-j)
@@ -332,15 +333,15 @@ const scenery=(()=>{
  }
 
  function riverCrossing(){
-  for(let x=0;x<1024;x+=2){
+  for(let x=LEFT*2;x<RIGHT*2;x+=2){
    const y=480+Math.round(sin(x*.035)*3)+ri(3)
    r(x,y,2,114,deep);r(x,y+5,2,105,'#216386');r(x,y+12,2,90,'#2a91ab')
    r(x,y+10,2,4,'#89e9dd');r(x,y+101,2,5,'#70dbd3')
    for(const b of [y-5,y+111]){r(x,b,2,9,bark);r(x,b-3,2,6,'#85bd54')}
   }
-  for(let k=0;k<500;k++)r(ri(1024),498+ri(82),6+ri(22),2,pick(['#65dedd','#21829b','#367fa6']))
-  for(const y of [473,598])for(let j=0;j<67;j++){
-   const x=ri(1024)
+  for(let k=0;k<690;k++)r(spread(),498+ri(82),6+ri(22),2,pick(['#65dedd','#21829b','#367fa6']))
+  for(const y of [473,598])for(let j=0;j<92;j++){
+   const x=spread()
    if(Math.abs(x-512)>70){tuft(x,y,room===1);if(!ri(3))rock(x,y,5+ri(8))}
   }
   r(454,465,116,145,deep)
@@ -358,22 +359,53 @@ const scenery=(()=>{
    }
   }
  }
+ function prop(kind,x,y,w){
+  if(kind==='spire'){spire(x,y);rock(x-20,y+3,8);tuft(x+18,y+4,true);return}
+  if(kind==='fence'){
+   fence(x-w,y,Math.max(1,Math.round(w/12)))
+   for(let k=0;k<7;k++)flower(x-w+ri(w*2),y+5+ri(5),pick(flowers))
+   return
+  }
+  at(x,y,()=>{
+   shadow(4,2,w+8,9)
+   if(kind==='hay'){
+    oval(0,-12,30,17,deep);oval(0,-14,28,15,'#c98a35');oval(-2,-17,25,12,'#eab54c');oval(-5,-21,17,7,'#ffd976')
+    for(let k=0;k<60;k++){const a=ri(50)-25;r(a,-4-ri(22),2,4+ri(4),pick(['#a8692c','#ffe79a','#dca03f']))}
+    r(-29,-11,58,3,bark)
+   }else if(kind==='well'){
+    masonry(-32,-30,64,32,10);oval(0,-31,32,12,deep);oval(0,-32,29,10,'#aaa2a7');oval(0,-31,22,7,'#1c4863');oval(-4,-32,11,3,'#4fb9cf')
+    for(const d of [-30,25]){r(d,-84,7,56,wood);r(d+1,-83,3,54,cedar)}
+    r(-28,-66,56,5,bark);r(-3,-64,3,24,butter);r(-9,-44,15,13,wood);r(-7,-43,11,10,cedar);r(-7,-43,11,2,honey)
+    p(deep,-46,-76,0,-116,46,-76);p('#b3412c',-41,-78,0,-112,41,-78);p('#f27531',-41,-78,0,-112,-4,-78)
+    for(let k=1;k<5;k++)r(-41+k*9,-78-k*8+7,82-k*18,2,'#ffc56399')
+    r(-44,-78,88,4,honey);for(const d of [-1,1]){tuft(d*37,3);flower(d*43,2,pick(flowers))}
+   }else{
+    // A fallen trunk with moss and glowing mushrooms.
+    r(-34,-20,68,20,deep);r(-32,-18,64,16,bark);r(-32,-18,64,5,cedar);r(-30,-19,42,4,'#43a953')
+    oval(33,-10,8,10,deep);oval(33,-10,6,8,honey);oval(33,-10,3,4,cedar)
+    for(const [a,b] of [[-20,-20],[-10,-23],[8,-20]]){r(a-1,b-5,3,7,'#ffe595');oval(a,b-7,6,3,'#2f8f9c');oval(a-1,b-8,4,2,'#79f5e4')}
+    halo(-8,-28,30,'#54f4d944');tuft(-38,2,true);tuft(24,4,true)
+   }
+  })
+ }
  function northRoad(){
-  riverCrossing()
-  for(let row=0;row<3;row++)for(let x=0;x<1056;x+=53){
+  riverCrossing();atmosphere.river()
+  const cast=atmosphere.cast,tree2=(x,y,s)=>cast(x,y,()=>tree(x,y,s))
+  for(let row=0;row<3;row++)for(let x=LEFT*2-10;x<RIGHT*2+32;x+=53){
    if(row===2&&Math.abs(x-512)<57)continue
-   tree(x,48+row*52+ri(16),1.2+rand()*.55)
+   tree2(x,48+row*52+ri(16),1.2+rand()*.55)
   }
   for(const [x,y,s] of villageTrees){
-   tree(x*2,y*2,s)
-   tree((x<256?x-57:x+57)*2,y*2+6,s+.24)
+   tree2(x*2,y*2,s)
+   for(const far of [118,59])tree2((x<256?x-far:x+far)*2,y*2+6,s+.24)
   }
   for(const x of [442,582]){
    r(x-6,131,12,69,wood);r(x-4,131,4,67,honey);lamp(x,128)
   }
-  if(room===0)trailHomes.forEach(([x,y],j)=>cottage(2*x,2*y,j))
+  if(room===0)trailHomes.forEach(([x,y],j)=>cast(2*x,2*y,()=>cottage(2*x,2*y,j)))
   else sanctuary()
-  for(let x=65;x<1024;x+=41)shrub(x,1035-ri(22),1.1)
+  for(const [kind,x,y,w] of [...roadside[room]].sort((a,b)=>a[2]-b[2]))cast(x*2,y*2,()=>prop(kind,x*2,y*2,w))
+  for(let x=LEFT*2+10;x<RIGHT*2;x+=41)shrub(x,1035-ri(22),1.1)
  }
  function ivy(x,y,len){
   for(let j=0;j<len;j+=3){
@@ -464,24 +496,25 @@ const scenery=(()=>{
   })
  }
  function castle(){
-  masonry(0,0,1024,198,14)
-  r(0,0,1024,198,'#30284b40')
+  const left=LEFT*2,wide=MAPW*2
+  masonry(left,0,wide,198,14)
+  r(left,0,wide,198,'#30284b40')
   for(const j of [8,122,178]){
-   r(0,j,1024,17,'#322c4f');masonry(0,j,1024,11,11)
+   r(left,j,wide,17,'#322c4f');masonry(left,j,wide,11,11)
   }
-  for(let x=0;x<1024;x+=42){
+  for(let x=left;x<RIGHT*2;x+=42){
    masonry(x,0,30,24,12)
    r(x,24,30,5,'#211e3a61')
   }
-  for(const x of [32,195,273,751,829,992]){
+  for(const x of [-160,-52,32,195,273,751,829,992,1076,1184]){
    p(deep,x-16,104,x-16,63,x,41,x+16,63,x+16,104)
    p('#f2a04f',x-10,99,x-10,64,x,51,x+10,64,x+10,99)
    r(x-2,52,4,49,deep);r(x-12,73,24,4,deep);r(x-20,103,40,5,'#afa0a1')
    halo(x,80,41,'#ffb2443d')
    ivy(x+21,24,23+ri(22))
   }
-  for(let i=0;i<4;i++)r(0,198+i*7,1024,7,'#281d4c'+['56','3a','27','16'][i])
-  for(const x of [108,368,656,916]){
+  for(let i=0;i<4;i++)r(left,198+i*7,wide,7,'#281d4c'+['56','3a','27','16'][i])
+  for(const x of [-106,108,368,656,916,1130]){
    shadow(x+12,207,66,12)
    masonry(x-44,0,88,208,15)
    r(x+22,0,22,204,'#30213f71');r(x-42,0,9,204,'#ffeebe45')
@@ -517,7 +550,7 @@ const scenery=(()=>{
    const w=11+j*8,y=143+j*8
    r(512-w,y,w*2,8,'#604b60');r(512-w,y,w*2,3,'#ac857b')
   }
-  for(let x=0;x<1024;x+=11)if(Math.abs(512-x)>92){
+  for(let x=left;x<RIGHT*2;x+=11)if(Math.abs(512-x)>92){
    const y=ri(14)+212
    if(ri(4)===1)rock(x,y,4+ri(7))
    else tuft(x,y,true)
@@ -527,11 +560,13 @@ const scenery=(()=>{
  const backgrounds:HTMLCanvasElement[]=[]
  function build(bx,banks){
   if(backgrounds[room]){
-   terrain.getContext('2d').drawImage(backgrounds[room],0,0)
+   terrain.getContext('2d').drawImage(backgrounds[room],0,0);atmosphere.use(backgrounds[room])
    return
   }
   const prev=g
   g=terrain.getContext('2d')
+  // Paint in quest coordinates, with the extra ground at both sides.
+  g.save();g.translate(PAD*2,0)
   seed=6131+room*394
   if(room===3){
    keep.hall()
@@ -541,20 +576,21 @@ const scenery=(()=>{
   else{
    castle()
    const {trees,bushes}=groves[room]
-   const objects=trees.map(([x,y,s])=>({y,paint:()=>tree(x*2,y*2,s)}))
+   const objects=trees.map(([x,y,s])=>({y,paint:()=>atmosphere.cast(x*2,y*2,()=>tree(x*2,y*2,s))}))
    for(const [x,y,s] of bushes)objects.push({y,paint:()=>shrub(x*2,y*2,s)})
    objects.sort((a,b)=>a.y-b.y).forEach(o=>o.paint())
   }
   }
   // Soft perimeter shade, keeping the walkable area bright.
-  const shade=g.createRadialGradient(512,levelHeight,215,512,levelHeight,levelHeight+312)
+  const shade=g.createRadialGradient(512,levelHeight,215,512,levelHeight,levelHeight+430)
   shade.addColorStop(0,'#18184000')
   shade.addColorStop(1,room===1?'#12123b70':'#22153d3c')
-  r(0,0,1024,levelHeight*2,shade)
+  r(LEFT*2,0,MAPW*2,levelHeight*2,shade)
+  g.restore();atmosphere.finish(terrain)
   const cache=document.createElement('canvas')
   cache.width=terrain.width;cache.height=terrain.height
   cache.getContext('2d').drawImage(terrain,0,0)
-  backgrounds[room]=cache
+  cache.river=terrain.river;atmosphere.use(cache);backgrounds[room]=cache
   g=prev
  }
  function flag(x,y,tone){
@@ -567,8 +603,8 @@ const scenery=(()=>{
   }
  }
  function water(){
-  for(let i=0;i<85;i++){
-   const x=(time*36+i*106.5)%1024,y=501+(i*51)%76
+  for(let i=0;i<117;i++){
+   const x=LEFT*2+(time*36+i*106.5)%(MAPW*2),y=501+(i*51)%76
    if(Math.abs(x-512)<66)continue
    const s=sin(time*3+i)
    r(x,y,7+s*5,1,i%2?'#a3f7dc':'#60dff6')
@@ -643,8 +679,8 @@ const scenery=(()=>{
    }
    r(u,v-1,1,4,deep)
   }
-  for(let j=0;j<18;j++){
-   const t=(j*.473+time*.12)%1,x=((j*157+t*46)%1024)+sin(t*9+j)*10,y=j*83%355+30+t*155
+  for(let j=0;j<25;j++){
+   const t=(j*.473+time*.12)%1,x=LEFT*2+((j*157+t*46)%(MAPW*2))+sin(t*9+j)*10,y=j*83%355+30+t*155
    g.globalAlpha=sin(t*pi)*.88
    if(room===1)glint(x,y,2,'#b9ff8c')
    else{
@@ -653,5 +689,5 @@ const scenery=(()=>{
   }
   g.restore()
  }
- return {build,animate,masonry,at,halo,glint}
+ return {build,animate,masonry,at,halo,glint,crown,evergreen,rock,flower,fence,lamp,cottage,prop,spire}
 })()

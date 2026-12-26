@@ -1,20 +1,30 @@
 const W=512,H=288
+// Quests are laid out on 0 to 512. The ground continues past both sides so the
+// camera can sit further back without showing an edge.
+const PAD=96,LEFT=-PAD,RIGHT=W+PAD,MAPW=W+PAD*2
+terrain.width=MAPW*2
 const trailHeight=512
 let room=0,levelHeight=H
 const northTrail=(id:number)=>id<2||id>=ISLES
 const trailGuide={x:232,y:390}
 CAST.forEach((actor,id)=>{if(northTrail(id))Object.assign(actor,trailGuide)})
 const villageTrees=Array.from({length:2},(_,side)=>Array.from({length:15},(_,j)=>
- [side?426+j%3*20:86-j%3*20,54+j*32,1.38+j%4*.09])).flat()
+ [side?466+j%3*20:46-j%3*20,54+j*32,1.38+j%4*.09])).flat()
 const trailHomes=[[153,182],[364,369],[144,453]]
+// Small scenery beside the first two roads: kind, x, y and its footprint.
+const roadside:[string,number,number,number,number][][]=[
+ [['well',414,196,34,16],['hay',92,226,30,14],['hay',424,446,30,14],['fence',88,330,36,6],['fence',404,472,48,6],['hay',90,372,30,14]],
+ [['spire',92,150,22,12],['spire',420,206,22,12],['log',94,404,34,10],['spire',418,340,22,12],['log',410,446,34,10],['spire',92,232,22,12]]
+]
 
 // Stamp scenery when it is drawn. All movers share this footprint at their feet.
-const blocked=new Uint8Array(W*trailHeight),footX=6,footY=3
+const blocked=new Uint8Array(MAPW*trailHeight),footX=6,footY=3
+const cell=(x,y)=>y*MAPW+x+PAD
 function solid(x,y,w,h){
- const left=Math.max(0,Math.floor(x)-footX),right=Math.min(W,Math.ceil(x+w)+footX)
+ const left=Math.max(LEFT,Math.floor(x)-footX),right=Math.min(RIGHT,Math.ceil(x+w)+footX)
  if(right<=left)return
  for(let j=Math.max(0,Math.floor(y)-footY);j<Math.min(levelHeight,Math.ceil(y+h)+footY);j++)
-  blocked.fill(1,j*W+left,j*W+right)
+  blocked.fill(1,cell(left,j),cell(right,j))
 }
 function foliage(x,y,rx,ry){
  for(let row=-ry;row<=ry;row++){
@@ -23,11 +33,21 @@ function foliage(x,y,rx,ry){
  }
 }
 function free(x,y){
- return x>=16&&x<=496&&y>=63&&y<=levelHeight-23&&!blocked[Math.round(y)*W+Math.round(x)]
+ return x>=LEFT+16&&x<=RIGHT-16&&y>=63&&y<=levelHeight-23&&!blocked[cell(Math.round(x),Math.round(y))]
 }
 function clearLine(x,y,tx,ty){
- const steps=Math.ceil(Math.max(Math.abs(tx-x),Math.abs(ty-y)))
- for(let i=1;i<=steps;i++)if(!free(x+(tx-x)*i/steps,y+(ty-y)*i/steps))return false
+ // Visit every cell the segment crosses. Sampling at intervals let a planned
+ // route skim a corner that the shorter steps of the walk then ran into.
+ if(!free(tx,ty))return false
+ let cx=Math.round(x),cy=Math.round(y)
+ const dx=tx-x,dy=ty-y,sx=Math.sign(dx),sy=Math.sign(dy)
+ let nx=Math.abs(Math.round(tx)-cx),ny=Math.abs(Math.round(ty)-cy)
+ let atX=nx?(cx+sx*.5-x)/dx:Infinity,atY=ny?(cy+sy*.5-y)/dy:Infinity
+ while(nx||ny){
+  if(nx&&(!ny||atX<atY)){cx+=sx;nx--;atX+=1/Math.abs(dx)}
+  else{cy+=sy;ny--;atY+=1/Math.abs(dy)}
+  if(blocked[cell(cx,cy)])return false
+ }
  return true
 }
 function walkableSpot(x,y){
@@ -79,16 +99,17 @@ const groves=[
  },
  {
   trees:[
+   [-92,307,1.4],[-66,310,1.3],[-38,306,1.5],[545,309,1.4],[572,306,1.3],[600,310,1.5],[-66,140,1.25],[578,140,1.25],[-72,252,1.3],[586,252,1.3],
    [-10,309,1.38689],[14,310,1.38623],[39,309,1.24259],[65,311,1.62566],[96,305,1.58373],
    [116,311,1.58428],[136,306,1.47019],[166,307,1.0766],[189,308,1.59004],[219,311,1.24616],
    [250,306,1.214],[273,302,1.01003],[293,307,1.0855],[316,307,1.28048],[341,310,1.59618],
    [372,311,1.11918],[392,301,1.17655],[417,302,1.04058],[440,302,1.28604],[471,310,1.1158],
    [496,301,1.04165],[520,312,1.01817],[16,144,1.2],[16,241,1.35],[106,144,1.2],
    [106,241,1.35],[408,144,1.2],[408,241,1.35],[496,144,1.2],[496,241,1.35],
-   [1,83,1.28],[1,125,1.28],[1,235,1.28],[1,271,1.28],[511,83,1.28],
-   [511,125,1.28],[511,235,1.28],[511,271,1.28]
+   [-93,83,1.28],[-93,125,1.28],[-93,235,1.28],[-93,271,1.28],[605,83,1.28],
+   [605,125,1.28],[605,235,1.28],[605,271,1.28]
   ],
-  bushes:[[147,250,0.44],[7,251,0.44],[187,263,0.44],[37,238,0.44],[53,256,0.44],[89,246,0.44],[123,243,0.44],[443,243,0.44],[407,244,0.44]]
+  bushes:[[-34,250,0.5],[-18,132,0.5],[532,134,0.5],[548,250,0.5],[147,250,0.44],[7,251,0.44],[187,263,0.44],[37,238,0.44],[53,256,0.44],[89,246,0.44],[123,243,0.44],[443,243,0.44],[407,244,0.44]]
  }
 ]
 const crownLobes=[[0,1,17],[-11,-1,11],[11,0,10],[-7,-8,12],[7,-7,11],[0,-12,11]]
@@ -97,8 +118,9 @@ function sceneBuild(id){
  levelHeight=northTrail(id)?trailHeight:H
  if(terrain.height!==levelHeight*2)terrain.height=levelHeight*2
  if(id<2){
-  solid(0,0,W,78);solid(0,0,114,levelHeight);solid(398,0,114,levelHeight)
-  solid(0,241,230,55);solid(282,241,230,55)
+  solid(LEFT,0,MAPW,78);solid(LEFT,0,PAD+74,levelHeight);solid(438,0,RIGHT-438,levelHeight)
+  solid(LEFT,241,PAD+230,55);solid(282,241,RIGHT-282,55)
+  for(const [,x,y,w,h] of roadside[id])solid(x-w/2,y-h,w,h)
   if(id===0)for(const [x,y] of trailHomes)solid(x-42,y-67,84,71)
   else solid(142,312,69,43)
   for(const x of [221,291])solid(x-5,82,11,18)
@@ -107,12 +129,12 @@ function sceneBuild(id){
  }
  if(id>=ISLES){buildIsle();g=screenCtx;return}
  if(id===3){
-  solid(0,0,512,98);solid(0,0,53,H);solid(459,0,53,H)
-  solid(0,254,512,34)
+  solid(LEFT,0,MAPW,98);solid(LEFT,0,PAD+53,H);solid(459,0,RIGHT-459,H)
+  solid(LEFT,254,MAPW,34)
   solid(156,166,29,15)
   scenery.build(0,[]);g=screenCtx;return
  }
- solid(0,0,W,108)
+ solid(LEFT,0,MAPW,108)
  function crown(x,y,s){
   for(const [a,b,n] of crownLobes){
    const k=Math.max(4,n*s|0)

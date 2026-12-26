@@ -38,7 +38,7 @@ function passedLab(result){
  const i=fileId()-worlds.length
  state.labWins[i]=true;save()
  const passedAll=labs.every((_,j)=>state.labWins[j])
- const ready=passedAll&&state.crossed===23
+ const ready=passedAll&&state.crossed>FINAL-ISLES
  output(result.trace.join('\n'),'success')
  display('Test passed','<pre>'+clean(result.trace.join('\n'))+'</pre><p>'+['You caught both boundary mistakes.','Your test checks the effect of multiple calls.','Your test accounts for every point, including the remainder.'][i]+'</p>'+
   '<button class="primary" id="labNext">'+(ready?'Enter final review':passedAll?'Review progress':'Testing hall')+'</button>'+

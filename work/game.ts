@@ -33,23 +33,21 @@ const worlds=[
  guide:'An if statement runs a block only when its condition is true. A return ends the function. Check before subtracting because uint256 cannot hold a negative number.',
  example:'if (cost >= coins) return 0;\nreturn coins - cost;'}
 ]
-const ISLES=4,GUILD=9,FINAL=26
+const ISLES=4,GUILD=9,FINAL=26,ARCANA=27
 const numberOf=(id:number)=>String(id+1).padStart(2,'0')
 worlds.push(...course.slice(ISLES+1))
+const LAST=worlds.length-1
 const solved=(id:number)=>id<ISLES?state.cleared>id:state.isles>id-ISLES
-const available=(id:number)=>id<ISLES?state.reached>=id:id<worlds.length&&id-ISLES<=state.crossed&&(id!==FINAL||state.champion&&state.cleared===4)
+const available=(id:number)=>id<ISLES?state.reached>=id:id<worlds.length&&id-ISLES<=state.crossed&&(id!==FINAL||state.champion&&state.cleared===4)&&(id<ARCANA||state.astral)
 const earned=()=>state.cleared+state.isles
 const starter=w=>w.template?'// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n'+w.template:['// SPDX-License-Identifier: MIT','pragma solidity ^0.8.24;','','contract '+w.file.split('.')[0]+' {',...w.src,'}'].join('\n')
 const KEY='emberfall-solidity-quest-world-v2'
-const fresh=()=>({id:0,cleared:0,exerciseProgress:{},exerciseDrafts:{},questResults:{},drafts:worlds.map(starter),learning:course.map(()=>0),isles:0,crossed:0,signals:[],traces:{},gas:{},revealed:{},practiceWins:{},exam:[],graduated:false,labWins:[],labDrafts:[],hero:'Apprentice',sound:false,hp:100,attack:0,coins:[],drops:[],kills:[],keys:0,reached:0,finished:false,champion:false,blade:null})
+const fresh=()=>({id:0,cleared:0,exerciseProgress:{},exerciseDrafts:{},questResults:{},drafts:worlds.map(starter),learning:course.map(()=>0),isles:0,crossed:0,signals:[],traces:{},gas:{},revealed:{},practiceWins:{},exam:[],graduated:false,astral:false,labWins:[],labDrafts:[],hero:'Apprentice',sound:false,hp:100,attack:0,coins:[],drops:[],kills:[],keys:0,reached:0,finished:false,champion:false,blade:null})
 let state=fresh()
 let practiceSave:ReturnType<typeof fresh>|null=null
 try{
  const s=JSON.parse(localStorage.getItem(KEY))
- if(Array.isArray(s?.drafts)&&s.drafts.length>=3&&worlds[s.id]){
-  state={...fresh(),...s,learning:course.map((_,i)=>s.learning?.[i]??0),drafts:worlds.map((w,i)=>s.drafts[i]??starter(w))}
-  if(state.finished)state.reached=Math.max(3,state.reached)
- }
+ if(s&&typeof s==='object'&&!Array.isArray(s))state=repairSave(s)
 }catch{}
 function save(){if(practiceSave)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 const code=$('code'),modal=$('dialog')
@@ -146,11 +144,11 @@ function loadQuest(id,review=false,index?:number){
  output(blankTip()||'Run your code to check the quest.')
  if(!review&&exerciseIndex<exerciseCount(id))output('Exercise passed. Select another exercise or run this code again.','success')
 }
-const token=/\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|___|\b(?:pragma|contract|solidity|public|returns|function|view|pure|return|private|memory|external|internal|if|else|true|false|string|uint256|uint|bool|mapping|require|assert|for|address|bytes|bytes1|calldata|storage|payable|constructor|immutable|constant|modifier|struct|enum|indexed|emit|event|error|revert|fallback|receive|interface|library|is|override|virtual|super|msg|block|abi|Beacon|Ferry|Vault|Chart|Aurora|charge|sail|store|record|count|total|Warrior|Potion|Gate|Blade|heal|canEnter|strike)\b|\b\d+(?:\.\d+)*\b/g
+const token=/\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|___|\b(?:pragma|contract|solidity|public|returns|function|view|pure|return|private|memory|external|internal|if|else|true|false|string|uint256|uint|bool|mapping|require|assert|for|address|bytes|bytes1|calldata|storage|payable|constructor|immutable|constant|modifier|struct|enum|indexed|emit|event|error|revert|fallback|receive|new|delete|this|keccak256|ecrecover|delegatecall|bytes4|bytes32|uint8|interface|library|is|override|virtual|super|msg|block|abi|Beacon|Ferry|Vault|Chart|Aurora|charge|sail|store|record|count|total|Warrior|Potion|Gate|Blade|heal|canEnter|strike)\b|\b\d+(?:\.\d+)*\b/g
 function highlight(text:string){
  let result='',pos=0
  for(const match of text.matchAll(token)){
- let word=match[0],cls=word.startsWith('//')?'com':word==='___'?'blank':/^['"]/.test(word)?'str':/^\d/.test(word)?'num':/^(string|uint256|bool|uint|address|bytes|bytes1)$/.test(word)?'type':/^(Beacon|Ferry|Vault|Chart|Aurora|charge|sail|store|record|count|total|Warrior|Potion|Gate|Blade|heal|canEnter|strike)$/.test(word)?'cls':'kw'
+ let word=match[0],cls=word.startsWith('//')?'com':word==='___'?'blank':/^['"]/.test(word)?'str':/^\d/.test(word)?'num':/^(string|uint256|uint8|bool|uint|address|bytes|bytes1|bytes4|bytes32)$/.test(word)?'type':/^(Beacon|Ferry|Vault|Chart|Aurora|charge|sail|store|record|count|total|Warrior|Potion|Gate|Blade|heal|canEnter|strike)$/.test(word)?'cls':'kw'
  result+=clean(text.slice(pos,match.index))+'<span class="'+cls+'">'+clean(word)+'</span>';pos=match.index+word.length
  }
  return result+clean(text.slice(pos))
@@ -197,7 +195,11 @@ code.onclick=()=>{
  if(code.selectionEnd!==code.selectionStart)return
  for(let m of code.value.matchAll(/___/g))if(code.selectionStart>=m.index&&code.selectionStart<=m.index+3){code.setSelectionRange(m.index,m.index+3);break}
 }
-function blankTip(pos=code.value.indexOf('___')){
+// Phones have no Tab key, and tapping a blank selects it.
+const touchScreen=matchMedia('(pointer:coarse)').matches
+const tapTip=text=>touchScreen?text.replace(/Press Tab[^.]*/,'Tap a blank to select it').replace('press Tab for the next blank','tap the next blank').replace('press Tab to','tap the next blank to'):text
+const blankTip=(pos=code.value.indexOf('___'))=>tapTip(tipForBlank(pos))
+function tipForBlank(pos){
  if(pos<0)return ''
  if(exerciseIndex||fileId()>=ISLES)return current().tip
  const line=code.value.slice(0,pos).split('\n').at(-1)
@@ -227,7 +229,7 @@ function typingTip(){
  if(fileId()===1&&/\breturn\s+85\s*$/.test(line))return '85 works for one dose. What happens if the amount is only 5? Use the parameter.'
  if(fileId()===2&&/\bkeys\s*>\s*2\s*$/.test(line))return 'Try exactly 2 keys. The > operator leaves that traveler outside.'
  if(fileId()===2&&/\bkeys\s*==\s*2\s*$/.test(line))return 'Try 3 keys. Equality only accepts exactly 2.'
- if(fileId()===3&&/\bif\s*\([^)]*$/.test(line)&&code.value.includes('___'))return 'Check whether the armor absorbs all 40 power, then press Tab to write the damage formula.'
+ if(fileId()===3&&/\bif\s*\([^)]*$/.test(line)&&code.value.includes('___'))return tapTip('Check whether the armor absorbs all 40 power, then press Tab to write the damage formula.')
  return blankTip()||'Run your code to test it and see what happens in the world.'
 }
 function edited(){
@@ -296,6 +298,17 @@ editorDialog.oncancel=e=>{
  if($('studio').classList.contains('wide'))toggle()
  else if(!busy)backToWorld()
 }
+// Browsers close a dialog on a second quick Escape without asking. Stop the key
+// first, so a running test keeps its editor and one press only shrinks it.
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.isComposing||!editorDialog.open||modal.open)return
+ const wide=$('studio').classList.contains('wide')
+ if(!busy&&!wide&&!e.repeat)return
+ e.preventDefault()
+ if(wide&&!e.repeat)toggle()
+},true)
+// A phone's back gesture cannot be stopped. Reopen the editor until the run ends.
+editorDialog.addEventListener('close',()=>{if(busy)editorDialog.showModal()})
 function outsideEditor(e){
  const b=editorDialog.getBoundingClientRect()
  return e.target===editorDialog&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)

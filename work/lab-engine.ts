@@ -27,7 +27,7 @@ export async function gradeLab(vm:any,contract:any,examples:any,id:number){
   const res=(await vm.runCall({to:test,data:hexToBytes(('0x'+selector+peer.toString().slice(2).padStart(64,'0')) as any),gasLimit:600000n})).execResult
   const assertion=bytesToHex(res.returnValue)==='0x4e487b71'+'1'.padStart(64,'0')&&res.exceptionError?.error==='revert'
   if(!i&&res.exceptionError)return {check:checks,error:'The correct contract failed. Recheck your expected result.'}
-  if(i&&!assertion)return {check:checks,error:'Fault '+i+' needs a failing assert. '+tips[id-27][i-1]}
+  if(i&&!assertion)return {check:checks,error:'Fault '+i+' needs a failing assert. '+tips[id][i-1]}
   checks[i]=true;trace.push(i?'✓ Fault '+i+' caught with assert':'✓ Correct implementation passed')
  }
  return {check:checks,trace}

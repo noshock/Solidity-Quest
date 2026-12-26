@@ -8,6 +8,7 @@ $('logbook').onclick=()=>{
    '<p>'+q.guide+'</p>'+
    (state.gas[room]?'<small>Test run · '+state.gas[room]+' execution gas across the full scenario</small>':'')+
    (readings.length?'<pre class="readings">'+clean(readings.join('\n'))+'</pre>':'')+
+   (bugTips(room).length?'<h3>'+bestiary[room-ISLES].name+'</h3><p>'+bugTips(room).map(clean).join('<br>')+'</p>':'')+
    `<pre>${highlight(state.drafts[room])}</pre>`+
    (exerciseCount(room)?'<button class="secondary" id="savedExercises">'+exerciseCount(room)+'/3 exercises · '+(exerciseCount(room)<3?'Continue':'Review code')+'</button>':'')+
    '<button id="reviewLesson" class="secondary">'+icon('book-open')+' Review lesson</button>'+
@@ -19,13 +20,15 @@ $('logbook').onclick=()=>{
 function isleGoal(){
  if(!passed()&&exerciseCount(room))return worlds[room].topic+' · Exercise '+(exerciseCount(room)+1)+' of 3'
  if(!passed())return 'Learn with '+CAST[room].name+' · '+worlds[room].topic
- if(isleReady())return room===FINAL?'Enter the final trial':room===8?'Enter the aurora portal':room===FINAL-1?'Enter the Crown chamber':'Cross the bridge to '+worlds[room+1].place
+ if(signalGuard())return 'Defeat the '+bestiary[room-ISLES].name+' · It guards crystal '+(state.signals[room-ISLES]+1)+' of 3'
+ if(isleReady())return room===LAST?'Finish the Astral Reach':room===FINAL?(state.graduated?'Revisit the ending':'Enter the final trial'):room===8?'Enter the aurora portal':room===FINAL-1?'Enter the Crown chamber':'Cross the bridge to '+worlds[room+1].place
  return 'Trace your code · '+(state.signals[room-ISLES]||0)+' / 3 crystals'
 }
 function isleReward(result,first){
  if(first){
   state.isles++
   state.signals[room-ISLES]=0
+  createMonsters()
  }
  state.traces[room]=result.trace
  if(result.gas)state.gas[room]=result.gas
@@ -42,11 +45,19 @@ function collectSignal(){
  if(isleReady())return
  const pt=nextSignal()
  if(dist(hero,pt)>14)return
+ const guard=signalGuard()
+ if(guard){
+  if(time>sealNote){sealNote=time+4;tell('The '+bestiary[room-ISLES].name+' seals this crystal. Beat it first.')}
+  return
+ }
  const i=state.signals[room-ISLES]++
  if(target?.what==='crystal'){target=null;route=[]}
  burst(pt.x,pt.y-10,'#99ffdc',20)
  pop(pt.x,pt.y-32,'✓ '+(i+1)+'/3')
- tell(state.traces[room][i]+(i===2?'  ·  Bridge restored!':''),3500)
+ // A crystal waits right behind its bug, so keep the bug's lesson on screen.
+ const reading=state.traces[room][i]+(i===2?'  ·  Bridge restored!':'')
+ if(time<bugNoteEnd)tell(bugNote+'\n'+reading,6500)
+ else tell(reading,3500)
  if(i<2||!musicOn||!musicLevel)noise([523,659,784,1046].slice(i,i+2))
  if(i===2){bridgeChord();bridgeFloor();burst(256,202,'#ffda8c',38)}
  hud();save()
@@ -55,10 +66,11 @@ function crossIsle(){
  if(!isleReady()){tell(isleGoal());return}
  state.crossed=Math.max(state.crossed,room-ISLES+1)
  save();noise([523,659,784,1046])
- if([8,14,20,25,26].includes(room)){
+ if([8,14,20,25,FINAL,LAST].includes(room)){
   hero.x=256;hero.y=165;target=null;route=[];held.clear()
   if(room===8)islandBadge()
   else if(room===FINAL)finalTrial()
+  else if(room===LAST)astralEnd()
   else chapterEnd()
  }else enterWorld(room+1,true)
 }
@@ -69,36 +81,19 @@ function islandBadge(){
  $('homeward').onclick=()=>navigate(GUILD)
  $('reviewStars').onclick=learnMenu
 }
-// Render at map resolution, then scale with nearest-neighbor sampling.
-const islandArt:HTMLCanvasElement[]=[]
+// Footprints come from the stage descriptions in realms.ts. The painting itself
+// waits until a stage is entered.
 const islandSolids:number[][][]=[]
-function prepareIsles(){
- const prev=g,prevSeed=seed
- skies.forEach((pal,i)=>{
-  const scene=document.createElement('canvas')
-  scene.width=W;scene.height=trailHeight
-  g=scene.getContext('2d');seed=9785+421*i
-  islandSolids[i]=[]
-  drawRealm(i,pal)
-  islandArt.push(scene)
-  const banner=document.createElement('canvas')
-  banner.width=W;banner.height=H
-  banner.getContext('2d').drawImage(scene,0,-202)
-  SCENES.push(banner.toDataURL())
- })
- g=prev;seed=prevSeed
-}
+function prepareIsles(){realmSpecs.forEach((_,i)=>{islandSolids[i]=realms.solids(i)})}
 function bridgeFloor(){
- for(let y=166;y<=231;y++)blocked.fill(0,y*W+239,y*W+274)
+ for(let y=166;y<=231;y++)blocked.fill(0,cell(239,y),cell(274,y))
+ realms.raiseBridge(room-ISLES)
 }
 function buildIsle(){
- const ctx=terrain.getContext('2d')
- ctx.imageSmoothingEnabled=false
- ctx.drawImage(islandArt[room-ISLES],0,0,W*2,levelHeight*2)
- solid(0,0,W,111);solid(0,481,W,31)
- solid(0,0,131,171);solid(381,0,131,171)
+ realms.paint(room-ISLES)
+ solid(LEFT,0,MAPW,111);solid(LEFT,481,MAPW,31)
  for(const [x,y,w,h] of islandSolids[room-ISLES]??[])solid(x,y,w,h)
- solid(0,171,W,54);solid(trailGuide.x-8,trailGuide.y-12,16,14)
+ solid(LEFT,171,MAPW,54);solid(trailGuide.x-8,trailGuide.y-12,16,14)
  for(const x of [232,280]){
   solid(x-6,137,13,8)
   for(const y of [166,231])solid(x-3,y-6,7,9)
@@ -118,33 +113,21 @@ function gem(x,y,h,tone){
  polygon('#ffffff9c',x-w,y,x,y-h,x+1,y-2)
  r(x-1,y-h+2,2,h-3,'#fffddc')
 }
-function islePine(x,y,h,tone){
- r(x-3,y-h,6,h,'#211d40');r(x-1,y-h,2,h,'#784256')
- for(let a=0;a<4;a++){
-  const w=Math.round((.32-.045*a)*h),b=y-5-Math.floor(a*h*.19),top=b-Math.ceil(h*.49)
-  polygon('#191b3e',x-w-1,b,x,top-2,x+w+1,b,x+1,b+4)
-  polygon(tone,x-w,b-3,x,top,x+w,b-3,x,b)
-  polygon('#14163e70',x,top+1,x+w,b-3,x,b)
-  for(let j=0;j<w-2;j+=3)r(x-j,b-5-Math.floor((w-j)*.95),3,2,'#99ecd43d')
- }
-}
 function animateIsle(){
- const tone=skies[room-ISLES][5]
- animateRealm(room-ISLES,tone)
+ const tone=realmTones[room-ISLES]
+ realms.animate(room-ISLES)
  if(isleReady()){
-  for(let y=165;y<231;y+=5){
-   r(233,y,47,5,ink);r(234,y,45,4,'#a56455');r(234,y,45,1,'#f2b36d')
-   for(const x of [236,274])r(x,y+1,2,2,gold)
-  }
-  for(const x of [232,280]){r(x-1,154,3,66,ink);r(x,154,1,66,tone)}
-  gleam(256,123,44,tone)
+  // The restored gate glows, and sparks rise from its arch.
+  gleam(256,116,44,tone)
   for(let j=0;j<18;j++){
    const a=j*.35+time
-   r(256+cos(a)*15,123+sin(a)*21,2,2,snow)
+   r(256+cos(a)*14,117+sin(a)*20,2,2,snow)
   }
+  for(let j=0;j<3;j++)gem(238+18*j,70-8*(j%2)+sin(time*2+j)*2,4,tone)
  }else if(passed()){
   const {x,y}=nextSignal(),v=y-12+sin(time*3)*3
   shadow(x,y,10,3);gleam(x,v,24,tone);gem(x,v,9,tone)
-  beacon(x,y-40,'!')
+  if(signalGuard())foeArt.seal(x,v)
+  else beacon(x,y-40,'!')
  }
 }

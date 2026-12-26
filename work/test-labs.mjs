@@ -10,7 +10,7 @@ for(const [i,q] of labs.entries()){
  for(const edit of [answers[i],'assert(false);','assert(true);']){
   const report=await new Promise(resolve=>{
    self.postMessage=resolve
-   self.onmessage({data:{file:q.file,id:27+i,source:'pragma solidity ^0.8.24;\n'+q.template.replace('___',edit)}})
+   self.onmessage({data:{file:q.file,id:33+i,source:'pragma solidity ^0.8.24;\n'+q.template.replace('___',edit)}})
   })
   console.log(q.file,report.error||report.trace[0])
   assert.equal(!report.error,edit===answers[i])

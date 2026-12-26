@@ -3,10 +3,10 @@ const foundations='<h3>Anatomy of a contract</h3><pre>// SPDX-License-Identifier
  '<h3>Choose a type</h3><p>Use bool for true or false, string for text, address for an account and bytes for raw data. A uint8 holds 0 through 255. An int8 holds −128 through 127. Plain uint is uint256. A smaller width changes the valid range. Integer arithmetic normally reverts on overflow or underflow in this compiler.</p>'+
  '<h3>Read a function</h3><pre>function plusOne(uint256 n)\n    public pure returns (uint256) {\n    return n + 1;\n}</pre><p>Here n is a parameter, public controls visibility, pure limits state access, returns declares the output type and return sends back a value. Use = for assignment, == for equality, &amp;&amp; for both conditions, || for either and ! for negation.</p>'+
  '<h3>Data and visibility</h3><p>Storage persists in a deployed contract. Memory lasts for a call. Calldata contains read-only inputs. Public functions are callable directly and externally. External functions expose an outside entry point. Internal functions are shared with derived contracts. Private functions are available directly only in the declaring contract.</p>'
-const bounds=[0,4,9,15,21,27]
+const bounds=[0,4,9,15,21,ARCANA,worlds.length]
 const chapterFor=(id:number)=>bounds.findIndex(v=>v>id)-1
-const sectionNames=['First contracts','Storage and collections','Accounts and permissions','Reusable contracts','Payments and final project']
-const chapterTopics=['Solidity basics','Storage & loops','Access & data types','Contract design','Payments & projects']
+const sectionNames=['First contracts','Storage and collections','Accounts and permissions','Reusable contracts','Payments and final project','Tokens, security and upgrades']
+const chapterTopics=['Solidity basics','Storage & loops','Access & data types','Contract design','Payments & projects','Advanced contracts']
 // Fragments from the lesson or contract, keyed by file so they follow the quest.
 const syntaxCue:Record<string,string>={
  'Warrior.sol':'uint256','Potion.sol':'function','Gate.sol':'bool','Blade.sol':'if',
@@ -14,12 +14,13 @@ const syntaxCue:Record<string,string>={
  'Register.sol':'address','Charter.sol':'constructor','Council.sol':'modifier','Armory.sol':'struct',
  'Tournament.sol':'enum','Bell.sol':'emit','Scroll.sol':'calldata','Limit.sol':'revert','Echo.sol':'override',
  'Workshop.sol':'library','Reader.sol':'interface','Decoder.sol':'abi.encode','Treasury.sol':'msg.value',
- 'Harbor.sol':'receive()','TimeLock.sol':'block.timestamp','TideVault.sol':'.call','Exchange.sol':'points[to]','Bounty.sol':'contract'
+ 'Harbor.sol':'receive()','TimeLock.sol':'block.timestamp','TideVault.sol':'.call','Exchange.sol':'points[to]','Bounty.sol':'contract',
+ 'Coin.sol':'transfer()','Relic.sol':'ownerOf()','Intruder.sol':'withdraw()','Vow.sol':'keccak256','Foundry.sol':'new','Mask.sol':'delegatecall'
 }
 const routeFinished=(id:number)=>id<ISLES?(id===3?state.champion:state.reached>id):state.crossed>id-ISLES
 function nextRoute(){
  if(!state.champion)return Math.min(state.reached,3)
- return Math.min(FINAL,ISLES+state.crossed)
+ return Math.min(state.astral?LAST:FINAL,ISLES+state.crossed)
 }
 function catalog(studyMode=false,part=chapterFor(room)){
  const from=bounds[part],to=bounds[part+1],ids=Array.from({length:to-from},(_,j)=>from+j)
@@ -27,9 +28,10 @@ function catalog(studyMode=false,part=chapterFor(room)){
  const total=course.reduce((n,c)=>n+c.pages.length,0)
  const locked=ids.every(i=>!available(i))
  const desc=studyMode?'Review any lesson. Practice runs earn no XP and leave your saved code untouched.':
+   locked&&part===5?'Pass the final trial to unlock this chapter. You can study these lessons now.':
    locked?'Cross the portal at '+worlds[from-1].place+' to unlock this chapter. You can study these lessons now.':
    part===4&&!state.champion?'Clear Emberfall and finish the preceding crossings to unlock the final project.':
-   ['Speak to the mentors, solve the contracts and defeat the Ash Drake.','Solve three exercises per topic, then collect the crystals to restore the bridge.','Build a guild, manage permissions and record the tournament.','Read the scrolls and connect contracts across the library.','Manage simulated wei and build a bounty from a brief.'][part]
+   ['Speak to the mentors, solve the contracts and defeat the Ash Drake.','Solve three exercises per topic, then collect the crystals to restore the bridge.','Build a guild, manage permissions and record the tournament.','Read the scrolls and connect contracts across the library.','Manage simulated wei and build a bounty from a brief.','Build tokens, stop an attack, check signatures and upgrade a live contract.'][part]
  function row(id:number){
   const q=worlds[id],lesson=id+1,done=studyMode?studied(lesson):routeFinished(id)
   const closed=!studyMode&&!available(id)
@@ -39,7 +41,7 @@ function catalog(studyMode=false,part=chapterFor(room)){
    '</small></span>'+(id>=0&&syntaxCue[q.file]?'<code class="syntaxCue">'+clean(syntaxCue[q.file])+'</code>':'')+icon(done?'circle-check':closed?'lock':'chevron-right')+'</button>'
  }
  display(studyMode?'Learn Solidity':'Quest map',
-  '<div class="journeyTop"><div><strong>'+earned()+' / '+worlds.length+' topics</strong><small>'+totalExercises()+' / 81 exercises · '+completed+' / '+total+' lesson steps</small></div>'+
+  '<div class="journeyTop"><div><strong>'+earned()+' / '+worlds.length+' topics</strong><small>'+totalExercises()+' / '+worlds.length*3+' exercises · '+completed+' / '+total+' lesson steps</small></div>'+
   '<button class="secondary" id="skills">Progress</button></div>'+
   '<div class="journey"><div class="volumes">'+chapters.map((name,p)=>
    '<button data-chapter="'+p+'" aria-pressed="'+(part===p)+'"><span>0'+(p+1)+'</span><span class="chapterTitle">'+clean(chapterTopics[p])+'<small>'+clean(name)+'</small></span></button>').join('')+'</div>'+
@@ -76,20 +78,31 @@ function chapterEnd(){
  $('carryOn').onclick=()=>navigate(next)
  $('report').onclick=courseReport
 }
+function astralEnd(){
+ noise([392,523,659,784,1046])
+ display(chapters[5]+' · Chapter cleared',
+  '<div class="badge">'+icon('award')+'<h2>Astral Master</h2><p>'+earned()+' topics · '+(earned()*100).toLocaleString('en-US')+' XP</p></div>'+
+  '<p>You wrote a token and an NFT, proved a reentrancy flaw and closed it, checked signatures, deployed contracts from a contract, and upgraded one without losing its data.</p>'+
+  '<p>Real projects use audited libraries for these patterns. Read the OpenZeppelin contracts next. Many parts will look familiar.</p>'+
+  '<button id="report" class="primary">Review progress</button><button id="backHere" class="secondary">Back to world</button>')
+ $('report').onclick=courseReport
+ $('backHere').onclick=()=>modal.close()
+}
 function courseReport(){
- const next=nextRoute(),ready=state.crossed===worlds.length-ISLES
+ const next=nextRoute(),complete=state.graduated&&state.crossed>LAST-ISLES
+ const ready=!state.graduated&&state.crossed>FINAL-ISLES
  const guided=worlds.map((_,i)=>i).filter(i=>solved(i)&&state.revealed[i]&&!state.practiceWins[i])
  const canMove=!practiceSave&&!busy&&!editorDialog.open
  display('Your Solidity progress',
-  '<div class="journeyTop"><div><strong>'+clean(state.hero)+' · '+earned()*100+' XP</strong><small>'+earned()+' of 27 topics · '+totalExercises()+' of 81 exercises</small></div>'+icon('award')+'</div>'+
+  '<div class="journeyTop"><div><strong>'+clean(state.hero)+' · '+earned()*100+' XP</strong><small>'+earned()+' of '+worlds.length+' topics · '+totalExercises()+' of '+worlds.length*3+' exercises</small></div>'+icon('award')+'</div>'+
   chapters.map((name,i)=>{
    const length=bounds[i+1]-bounds[i],done=worlds.slice(bounds[i],bounds[i+1]).filter((_,j)=>solved(bounds[i]+j)).length
    return '<button class="chapterReport" data-go="'+i+'"><span>'+clean(chapterTopics[i])+'<small>'+clean(name)+'</small></span><progress value="'+done+'" max="'+length+'"></progress><strong>'+done+' / '+length+'</strong></button>'
   }).join('')+
-  '<p>'+ (state.graduated?'Final trial passed. You can revisit your project and repeat the review.':ready?'Your bounty passed. Complete the testing hall and final review to finish the adventure.':
+  '<p>'+ (complete?'Every topic is complete. You can revisit any stage and repeat the review.':ready?'Your bounty passed. Complete the testing hall and final review to finish the adventure.':
   'Next in the story · '+worlds[next].place+' · '+worlds[next].topic)+'</p>'+
   (guided.length?'<p>You viewed a solution on '+guided.length+' completed '+(guided.length===1?'quest':'quests')+'. Try again from a fresh starter without revealing the answer.</p><button class="secondary" id="retrySolo">Practice '+worlds[guided[0]].file+'</button>':'')+
-  '<button class="primary" id="continueCourse">'+(state.graduated?'See ending':ready?(state.labWins.filter(Boolean).length===3?'Continue final review':'Enter testing hall'):'Continue adventure')+'</button>'+
+  '<button class="primary" id="continueCourse">'+(complete?'See ending':ready?(state.labWins.filter(Boolean).length===3?'Continue final review':'Enter testing hall'):'Continue adventure')+'</button>'+
   '<button class="secondary" id="testing">Testing hall · '+state.labWins.filter(Boolean).length+' / 3</button>'+
   '<button class="secondary" id="workbench">Testing, gas and deployment</button>')
  modal.classList.add('reportCard')
@@ -99,7 +112,7 @@ function courseReport(){
   $('retrySolo').onclick=()=>{modal.close();lesson(guided[0])}
  }
  $('continueCourse').disabled=!canMove
- $('continueCourse').onclick=()=>ready?finalTrial():navigate(next)
+ $('continueCourse').onclick=()=>ready||complete?finalTrial():navigate(next)
  $('testing').onclick=testingHall
  $('testing').disabled=!canMove
  $('workbench').onclick=labGuide
@@ -138,11 +151,11 @@ function shuffled<T>(items:T[]){
  return copy
 }
 function finalTrial(){
- if(!state.champion||state.crossed!==23||earned()!==worlds.length){courseReport();return}
+ if(!state.champion||state.cleared<4||!solved(FINAL)||state.crossed<=FINAL-ISLES){courseReport();return}
  if(!labs.every((_,j)=>state.labWins[j])){testingHall();return}
  if(state.graduated){ending();return}
  const remaining=trials.map((_,i)=>i).filter(i=>!state.exam.includes(i))
- if(!remaining.length){state.graduated=true;save();stats();ending();return}
+ if(!remaining.length){state.graduated=state.astral=true;save();stats();ending();return}
  const id=shuffled(remaining)[0]
  const [topic,question,correct,b,c,explain]=trials[id]
  const options=shuffled([correct,b,c])
@@ -161,12 +174,16 @@ function finalTrial(){
 }
 function ending(){
  noise([392,523,659,784,1046])
- display('The crown of Emberfall','<div class="badge"><canvas id="winnerFace" width="72" height="72"></canvas><h2>Guild Architect</h2><p>'+clean(state.hero)+' · 2,700 XP</p></div>'+
-  '<h3>27 contracts · 3 written tests · 15 final checks</h3><p>Your bounty paid its winner, and the guild has opened its doors to the next apprentice. Your final contract is ready to take with you.</p>'+
+ // The advanced chapter counts separately from the course that ends here.
+ const drills=worlds.slice(0,ARCANA).reduce((n,_,id)=>n+exerciseCount(id),0),more=state.crossed<=LAST-ISLES
+ display('The crown of Emberfall','<div class="badge"><canvas id="winnerFace" width="72" height="72"></canvas><h2>Guild Architect</h2><p>'+clean(state.hero)+' · '+(earned()*100).toLocaleString('en-US')+' XP</p></div>'+
+  '<h3>'+ARCANA+' topics · '+drills+' exercises · 3 written tests · 15 final checks</h3><p>Your bounty paid its winner, and the guild has opened its doors to the next apprentice. Your final contract is ready to take with you.</p>'+
   '<p>You have completed the course. Keep practicing independent projects, testing and code review before working with real assets.</p>'+
-  '<button class="primary" id="exportBounty">Save Bounty.sol</button><button class="secondary" id="extraStudy">Review progress</button>'+
+  (more?'<p>A new road has opened beyond the Crown chamber. The '+chapters[5]+' holds '+(worlds.length-ARCANA)+' advanced topics, from tokens to upgrades.</p><button class="primary" id="enterAstral">Enter the '+chapters[5]+'</button>':'')+
+  '<button class="'+(more?'secondary':'primary')+'" id="exportBounty">Save Bounty.sol</button><button class="secondary" id="extraStudy">Review progress</button>'+
   '<button class="secondary" id="againTrial">Retake final review</button>')
  castArt.portrait($('winnerFace'),3)
+ if(more)$('enterAstral').onclick=()=>navigate(nextRoute())
  $('exportBounty').onclick=()=>{
   const url=URL.createObjectURL(new Blob([state.drafts[FINAL]],{type:'text/plain'}))
   const link=document.createElement('a');link.href=url;link.download='Bounty.sol';link.click()

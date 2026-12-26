@@ -1,5 +1,5 @@
 // Topic, location, teacher, spoken lesson, demonstration, prediction, options, explanation.
-export const chapters=['Emberfall','Starfall Isles','The Guild','Rune Library','High Citadel']
+export const chapters=['Emberfall','Starfall Isles','The Guild','Rune Library','High Citadel','Astral Reach']
 export const lessons=[
 ['Addresses and msg.sender','Guild Registry',0,
 'An address identifies an account or contract. Each time a function runs, the sender is its immediate caller. Use that address as a mapping key to keep each adventurer’s score separate.',

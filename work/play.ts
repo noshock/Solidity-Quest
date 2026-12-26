@@ -20,7 +20,11 @@ function hud(){
  $('goldCount').textContent=state.coins.length
  $('region').textContent=(practiceSave?'Practice':numberOf(room)+' / '+worlds.length)+'   ·   '+worlds[room].place
  arenaUI()
- $('strike').hidden=room>=ISLES
+ // Later stages have enemies only while their bugs guard the crystals.
+ const peaceful=room>=ISLES&&!mobs.length
+ $('strike').hidden=peaceful
+ $('play').classList.toggle('peaceful',peaceful)
+ world.setAttribute('aria-label','Move with WASD, arrows or a click. E to interact.'+(peaceful?'':' Space to swing your sword.'))
  $('logbook').hidden=room<ISLES
  const count=mobs.length
  const goal=room>=ISLES?isleGoal():room===3?(!passed()?'Use the glowing forge to enchant your blade':count?(mobs[0].boss?'Defeat the Ash Drake · Dodge the fire circles':'Defeat the three slimes'):'Victory · Cinderkeep is safe'):
@@ -32,8 +36,9 @@ function hud(){
  }
 }
 function createMonsters(){
- mobs=[]
- if(!passed()||room>=ISLES)return
+ mobs=[];bolts=[]
+ if(!passed())return
+ if(room>=ISLES){spawnFoes();return}
  if(room===3){spawnKeep();return}
  const positions=room===0?[[256,168]]:room===1?[[218,170],[299,144]]:[]
  positions.forEach(([px,py],i)=>{
@@ -47,6 +52,8 @@ function enterWorld(id,newArea=false){
  state.id=id;if(id<ISLES)state.reached=Math.max(id,state.reached)
  const ambush=newArea&&id===1&&state.cleared===1
  if(ambush)state.hp=60
+ // Later stages have no potions, so travelers arrive rested.
+ if(state.champion||id>=ISLES)state.hp=100
  save();loadQuest(id);sceneBuild(id)
  Object.assign(hero,walkableSpot(id===3?209:256,northTrail(id)?458:id===2?219:213),{dir:1,hurt:0,swing:0,walk:false,back:true})
  endDelay=0;dashTime=0;dashCooldown=0
@@ -106,29 +113,29 @@ function complete(){
 function path(tx,ty){
  // Connect the exact position to the grid without rounding into a blocked cell.
  if(clearLine(hero.x,hero.y,tx,ty))return [{x:tx,y:ty}]
- const X=W/4,Y=levelHeight/4
+ const X=MAPW/4,Y=levelHeight/4,col=k=>(k%X)*4-PAD
  const from=new Int32Array(X*Y).fill(-1),queue:number[]=[]
- const cx=Math.round(hero.x/4),cy=Math.round(hero.y/4)
+ const cx=Math.round((hero.x+PAD)/4),cy=Math.round(hero.y/4)
  for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){
-  if(!clearLine(hero.x,hero.y,x*4,y*4))continue
+  if(!clearLine(hero.x,hero.y,x*4-PAD,y*4))continue
   const k=y*X+x
   queue.push(k);from[k]=k
  }
  if(!queue.length)return []
  let best=queue[0],min=Infinity
  for(let j=0;j<queue.length;j++){
- const k=queue[j],x=k%X,y=k/X|0,d=(x*4-tx)**2+(y*4-ty)**2
+ const k=queue[j],x=col(k),y=k/X|0,d=(x-tx)**2+(y*4-ty)**2
  if(d<min){min=d;best=k}
  if(d<5)break
  for(let step of [-1,1,-X,X]){
  const n=k+step
- if(from[n]!==-1||!clearLine(x*4,y*4,(n%X)*4,(n/X|0)*4))continue
+ if(from[n]!==-1||!clearLine(x,y*4,col(n),(n/X|0)*4))continue
  from[n]=k;queue.push(n)
  }
  }
  const steps=[]
  for(;;){
-  steps.push({x:(best%X)*4,y:(best/X|0)*4})
+  steps.push({x:col(best),y:(best/X|0)*4})
   if(from[best]===best)break
   best=from[best]
  }
@@ -142,7 +149,7 @@ function path(tx,ty){
 }
 function nextTarget(){
  if(!passed())return npcTarget()
- if(room>=ISLES)return nextSignal()
+ if(room>=ISLES)return signalGuard()??nextSignal()
  if(mobs.length)return mobs.reduce((a,b)=>dist(a,hero)<dist(b,hero)?a:b)
  const key=loot.find(o=>o.kind==='key')
  return key||{...exitSpot(),what:'exit'}
@@ -173,11 +180,15 @@ function resolveStrike(){
  if(m.boss){hurtDrake(m);continue}
  const d=dist(m,hero)||1
  m.pushX=(m.x-hero.x)/d;m.pushY=(m.y-hero.y)/d
- m.oldHP=m.hp;m.hp-=state.attack;m.flash=.16;m.warn=0;m.bite=0;shake=.075
+ // A player can reach the later stages before earning a sword.
+ const damage=Math.max(room>=ISLES?20:0,state.attack)
+ m.oldHP=m.hp;m.hp-=damage;m.flash=.16;m.warn=0;m.bite=0;shake=.075
+ if(m.guard)hitFoe(m)
  combat.impact(m.x,m.y-10,m.kind,m.hp<=0)
- pop(m.x,m.y-42,'−'+state.attack,'#fff5a2')
+ pop(m.x,m.y-42,'−'+damage,'#fff5a2')
  noise([128,92])
  if(m.hp<=0){
+ if(m.guard){foeBeaten(m);continue}
  const tag=room+'-'+m.i
  state.kills.push(tag);mobs=mobs.filter(b=>b!==m)
  if(practiceSave){
@@ -193,6 +204,16 @@ function resolveStrike(){
  noise([392,494,659]);target=null;route=[];save();hud()
  }
  }
+}
+// After a lesson the hero stands right below the mentor. Holding up or down steps
+// sideways, onto the road where the crystals wait, instead of stopping there.
+let sidestep:number|null=null
+function aroundMentor(dy){
+ const actor=CAST[room],off=hero.x-actor.x,near=off<0?-1:1
+ if(!passed()||Math.abs(off)>16||Math.abs(hero.y-actor.y+5)>16||(actor.y-5-hero.y)*dy<=0)return
+ const sides=[actor.x+near*17,actor.x-near*17]
+ if(Math.abs(256-actor.x)<40)sides.unshift(256)
+ sidestep=sides.find(x=>clearLine(hero.x,hero.y,x,hero.y))??null
 }
 function step(dt){
  time+=dt;hero.hurt-=dt;attackDelay-=dt;shake-=dt;slow-=dt
@@ -232,27 +253,35 @@ function step(dt){
  speed=Math.min(speed,d)
  if(d<=speed)route.shift()
  }
+ if(following||dx||!dy)sidestep=null
  hero.walk=!!(dx||dy)
  if(hero.walk){
  const n=Math.hypot(dx,dy)
  hero.back=dy<0&&-dy>=Math.abs(dx)
  if(dx&&!hero.back)hero.dir=Math.sign(dx)
  const x=hero.x+dx/n*speed,y=hero.y+dy/n*speed
- if(clearLine(hero.x,hero.y,x,y)){hero.x=x;hero.y=y}
- else if(following){
-  route=target?path(target.x,target.y):[]
-  hero.walk=false
- }else{
+ if(sidestep!==null){
+  const move=sidestep-hero.x,to=hero.x+Math.sign(move)*Math.min(speed,Math.abs(move))
+  if(clearLine(hero.x,hero.y,to,hero.y)){hero.x=to;hero.back=false;hero.dir=Math.sign(move)||hero.dir}
+  else sidestep=null
+  if(Math.abs(move)<=speed)sidestep=null
+ }else if(clearLine(hero.x,hero.y,x,y)){hero.x=x;hero.y=y}
+ else{
+  // Slide along the obstacle, then plan again from the new position.
   const ox=hero.x,oy=hero.y
   if(clearLine(ox,oy,x,oy))hero.x=x
   if(clearLine(hero.x,oy,hero.x,y))hero.y=y
-  hero.walk=ox!==hero.x||oy!==hero.y
+  if(!following&&!dx&&hero.y===oy)aroundMentor(dy)
+  hero.walk=sidestep!==null||ox!==hero.x||oy!==hero.y
+  if(following)route=target?path(target.x,target.y):[]
  }
  }
  if(room>=ISLES&&passed())collectSignal()
  if(held.has('Space'))strike()
+ if(bolts.length)moveBolts(dt)
  for(const m of mobs){
  if(m.boss){updateDrake(m,dt);continue}
+ if(m.guard){updateFoe(m,dt);continue}
  m.flash-=dt;m.bite=Math.max(0,m.bite-dt)
  let d=dist(m,hero),chase=room===3||(d<62&&hero.y<245)
  let x=chase?hero.x:m.sx+sin(time*1.4+m.i)*13,y=chase?hero.y:m.sy+cos(time*1.7+m.i)*7
