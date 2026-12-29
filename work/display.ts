@@ -18,7 +18,7 @@ function drawTrailMarker(){
  g.restore()
 }
 function frame(now){
- const dt=Math.min(.04,(now-last)/1000);last=now
+ const gap=now-last,dt=Math.min(.04,gap/1000);last=now
  requestAnimationFrame(frame)
  // A paused world still repaints once after a resize clears the canvas.
  const paused=modal.open||editorDialog.open
@@ -26,6 +26,7 @@ function frame(now){
  fieldNeedsPaint=false
  if(conversation.open){time+=dt;animateDialogue()}
  else if(!paused)step(dt)
+ if(!paused)atmosphere.pace(gap)
  followHero()
  g.save();g.translate(-camX+(shake>0?ri(3)-1:0),-camY+(shake>0?ri(3)-1:0))
  g.drawImage(terrain,LEFT,0,MAPW,levelHeight)

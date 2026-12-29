@@ -237,7 +237,7 @@ const atmosphere=(()=>{
   g.globalAlpha=1
  }
  let beams
- function rays(m){
+ function rays(m,op='overlay',strength=1){
   if(!beams){
    beams=canvas(400,256);const t=beams.getContext('2d')
    for(const [x,w,a] of [[40,34,.5],[104,16,.34],[150,54,.42],[236,22,.5],[290,40,.3],[352,18,.4]])for(let k=0;k<w;k++){
@@ -246,9 +246,9 @@ const atmosphere=(()=>{
    }
   }
   const s=tinted(beams,m.sun)
-  g.globalCompositeOperation='overlay'
+  g.globalCompositeOperation=op
   for(const k of [0,1]){
-   g.save();g.globalAlpha=m.rays*(.62+.38*sin(time*.32+k*2.4))
+   g.save();g.globalAlpha=strength*m.rays*(.62+.38*sin(time*.32+k*2.4))
    g.transform(1,0,.62,1,-viewHeight*.5-camX*.12+k*70+sin(time*.1+k)*14,0)
    g.drawImage(s,0,0,viewWidth*1.5,viewHeight*(k?.8:1.05));g.restore()
   }
@@ -262,11 +262,54 @@ const atmosphere=(()=>{
  }
  const lit=canvas(8,8),small=canvas(8,8),tiny=canvas(8,8)
  let frameShade=null
+ function shadeFrame(w,h){
+  if(!frameShade||frameShade.w!==w||frameShade.h!==h){
+   const c=canvas(128,128),v=c.getContext('2d'),s=v.createRadialGradient(64,62,34,64,64,92);s.addColorStop(0,'#0c082800');s.addColorStop(1,'#0c082844');v.fillStyle=s;v.fillRect(0,0,128,128);frameShade={c,w,h}
+  }
+  g.drawImage(frameShade.c,0,0,w,h)
+ }
+
+ // Slow computers get simpler light. It is mixed on the small light map and
+ // laid over the picture once, where the full version needs ten layers.
+ const SLOW=25,LOOK=3000
+ let simple=false,done=false,tries=0,before=0,seen=-1,rest=0,looked=0,times:number[]=[]
+ // Called with the length of every played frame, in milliseconds.
+ function pace(ms){
+  if(done)return
+  if(room!==seen){seen=room;rest=1000;looked=0;times=[]}
+  if(rest>0){rest-=ms;return}
+  times.push(ms);looked+=ms
+  if(looked<LOOK||times.length<20)return
+  const middle=times.sort((a,b)=>a-b)[times.length>>1]
+  looked=0;times=[]
+  if(!simple){
+   if(middle>SLOW){simple=true;before=middle;rest=300}
+  }else{
+   // Some devices cap the frame rate. If simpler light did not help, undo it.
+   if(middle>before*.88){simple=false;rest=1000;done=++tries>1}
+   else done=true
+  }
+ }
+ function simpleAir(m,t,near,beat){
+  const w=viewWidth,h=viewHeight,{shade,mist}=drifting(),prev=g
+  // Half brightness means no change, so the map can darken and brighten.
+  t.globalCompositeOperation='multiply';t.globalAlpha=1;t.fillStyle='#808080';t.fillRect(0,0,w,h)
+  g=t;t.globalCompositeOperation='source-over';drift(shade,520,9,m.cloud*1.5)
+  t.globalCompositeOperation='lighter'
+  for(const [x,y,n,c,f] of near){const k=n*.62*beat(x,f);t.globalAlpha=.12*m.lamp;t.drawImage(glow(c),x-camX-k,y-camY-k,k*2,k*2)}
+  t.globalAlpha=1;drift(mist,430,-6,m.mist*.8)
+  if(m.day){
+   const s=t.createLinearGradient(0,0,w*.75,h);s.addColorStop(0,m.sun);s.addColorStop(1,m.sun+'00')
+   t.globalAlpha=m.day*.2;t.fillStyle=s;t.fillRect(0,0,w,h);t.globalAlpha=1
+  }
+  rays(m,'lighter',.2);shadeFrame(w,h);g=prev
+  g.globalCompositeOperation='hard-light';g.drawImage(lit,0,0,w,h)
+ }
  function air(){
   const m=mood(),w=viewWidth,h=viewHeight,{shade,mist}=drifting()
   const list=lamps(),near=list.filter(([x,y,n])=>x+n>camX&&x-n<camX+w&&y+n>camY&&y-n<camY+h)
   g.save();g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=true
-  drift(shade,520,9,m.cloud*1.5)
+  if(!simple)drift(shade,520,9,m.cloud*1.5)
   // The light map: the color of the air, plus a pool of light at every lamp.
   const lw=Math.ceil(w/3),lh=Math.ceil(h/3)
   if(lit.width!==lw||lit.height!==lh){lit.width=lw;lit.height=lh}
@@ -277,6 +320,7 @@ const atmosphere=(()=>{
   const beat=(x,f)=>f?1+.07*sin(time*9+x)+.05*sin(time*14.3+x*2):1
   for(const [x,y,n,c,f] of near)pool(x,y+8,n*1.5*beat(x,f),c,m.lamp*.8)
   pool(hero.x,hero.y-14,74,'#fff0d8',.34);pool(CAST[room].x,CAST[room].y-14,60,'#fff0d8',.26)
+  if(simple){simpleAir(m,t,near,beat);g.restore();return}
   g.globalCompositeOperation='multiply';g.drawImage(lit,0,0,w,h)
   // The lamps themselves shine.
   g.globalCompositeOperation='lighter'
@@ -300,11 +344,8 @@ const atmosphere=(()=>{
   const q=tiny.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(small,0,0,tiny.width,tiny.height)
   g.globalCompositeOperation='screen';g.globalAlpha=m.glow;g.drawImage(small,0,0,w,h);g.globalAlpha=m.glow*1.5;g.drawImage(tiny,0,0,w,h)
   g.globalAlpha=1;g.globalCompositeOperation='source-over'
-  if(!frameShade||frameShade.w!==w||frameShade.h!==h){
-   const c=canvas(128,128),v=c.getContext('2d'),s=v.createRadialGradient(64,62,34,64,64,92);s.addColorStop(0,'#0c082800');s.addColorStop(1,'#0c082844');v.fillStyle=s;v.fillRect(0,0,128,128);frameShade={c,w,h}
-  }
-  g.drawImage(frameShade.c,0,0,w,h)
+  shadeFrame(w,h)
   g.restore()
  }
- return {cast,plant,stamp,river,finish,use,flow,banks,walker,air}
+ return {cast,plant,stamp,river,finish,use,flow,banks,walker,air,pace}
 })()

@@ -14,7 +14,7 @@ Double-click [the standalone game](outputs/Solidity%20Quest.html) for offline pl
 | --- | --- |
 | `npm run setup` | Reinstall the locked dependencies inside work if needed |
 | `npm run build` | Rebuild the compiler worker and standalone game |
-| `npm test` | Run the six project test suites after building |
+| `npm test` | Run the seven project test suites after building |
 | `npm start` | Serve this copy at [127.0.0.1 on port 4187](http://127.0.0.1:4187/) until Ctrl+C |
 
 Use `npm.cmd` instead of `npm` if Windows PowerShell blocks npm.ps1. After an edit, rebuild and refresh the preview.
