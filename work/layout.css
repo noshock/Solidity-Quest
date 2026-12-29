@@ -219,6 +219,8 @@ body{
 /* Tablets keep their layout, with taller targets for a finger. Some report a mouse,
    so the size of the screen counts too. */
 @media(pointer:coarse),(max-width:1180px){
- #exerciseNav button,.voiceStrip button,.talkHeader button,#listen{min-height:38px}
- .voiceStrip button,.talkHeader button{min-width:38px;justify-content:center}
+ #exerciseNav button,.voiceStrip button,.talkHeader button,#listen,.top nav button,.top .player,.dialogtop button,
+ #lesson .tools button,#lesson #view,.actions button,.pad button,.volumes button,.journeyTop button,#lesson .step{min-height:38px}
+ .voiceStrip button,.talkHeader button,.top nav button,.dialogtop button,#lesson .tools button,#lesson #view{min-width:38px;justify-content:center}
+ #lesson .bar{min-height:42px}
 }

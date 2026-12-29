@@ -61,3 +61,4 @@ progress{width:100%;height:8px;accent-color:#af94ff}
  .routeBody .route img{height:36px;width:65px}
  .routeBody .route{padding-block:4px}
 }
+@media(max-width:345px){.journeyFoot{gap:7px}.journeyFoot button{padding:9px 4px;gap:4px}}
