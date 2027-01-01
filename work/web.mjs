@@ -3,6 +3,8 @@
 // Run "npm run build" first. The standalone game stays as it is.
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
+// The address of the website. Shared links need it to find the preview picture.
+const site='https://solidity-quest-amber.vercel.app/'
 const out='../outputs/web/',types={'audio/mpeg':'mp3','image/png':'png','image/webp':'webp'}
 const page=fs.readFileSync('../outputs/Solidity Quest.html','utf8')
 fs.rmSync(out+'files',{recursive:true,force:true})
@@ -20,7 +22,16 @@ for(let i=page.indexOf('data:');i>=0;i=page.indexOf('data:',i+5)){
  if(!names.has(name)){names.add(name);fs.writeFileSync(out+name,bytes)}
  html+=page.slice(at,i)+name;at=end
 }
-fs.writeFileSync(out+'index.html',html+page.slice(at))
+html+=page.slice(at)
+// What chats and social media show for a shared link. They read only the start of a page.
+const picture=fs.readFileSync('share.png'),share='files/'+createHash('sha1').update(picture).digest('hex').slice(0,12)+'.png'
+names.add(share);fs.writeFileSync(out+share,picture)
+const about=/<meta name="description" content="([^"]+)">/.exec(html)
+if(!about)throw Error('The page has no description')
+const tags={'og:type':'website','og:site_name':'Solidity Quest','og:title':'Solidity Quest: Learn Solidity by Playing','og:description':about[1],'og:url':site,
+ 'og:image':site+share,'og:image:width':1200,'og:image:height':630,'og:image:alt':'A pixel-art knight faces a purple slime beside a wizard, next to a Solidity contract with a blank to fill in.'}
+html=html.replace(about[0],()=>about[0]+Object.entries(tags).map(([k,v])=>'\n<meta property="'+k+'" content="'+v+'">').join('')+'\n<meta name="twitter:card" content="summary_large_image">')
+fs.writeFileSync(out+'index.html',html)
 // Files are named after their content, so browsers may keep them. The test site stays
 // out of search engines: remove that header for the public launch.
 fs.writeFileSync(out+'vercel.json',JSON.stringify({cleanUrls:true,headers:[
